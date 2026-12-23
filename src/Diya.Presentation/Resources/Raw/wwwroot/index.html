@@ -2,13 +2,29 @@
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <meta name="theme-color" content="#fff9f1" />
     <title>Diya</title>
     <base href="/" />
+    <style>
+        html, body { min-height: 100%; margin: 0; background: #fff9f1; }
+        #app { min-height: 100vh; }
+        .diya-startup { min-height: 100vh; display: grid; align-content: center; justify-items: center; gap: 10px; background: #fff9f1; color: #7b3d1e; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+        .diya-startup-mark { display: grid; width: 68px; height: 68px; place-items: center; border-radius: 22px; background: #f5e4cf; font-size: 40px; animation: diya-breathe 1.8s ease-in-out infinite; }
+        .diya-startup-name { font-size: 25px; font-weight: 750; letter-spacing: -.5px; }
+        .diya-startup-caption { color: #9b806c; font-size: 12px; letter-spacing: .4px; }
+        @keyframes diya-breathe { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.04); } }
+    </style>
     <link rel="stylesheet" href="css/app.css" />
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 </head>
 <body>
-    <div id="app">Starting Diya...</div>
+    <div id="app">
+        <div class="diya-startup" role="status" aria-label="Loading Diya">
+            <div class="diya-startup-mark" aria-hidden="true">🪔</div>
+            <div class="diya-startup-name">Diya</div>
+            <div class="diya-startup-caption">Preparing your devotional library…</div>
+        </div>
+    </div>
 </body>
 </html>

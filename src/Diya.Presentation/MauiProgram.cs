@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Microsoft.AspNetCore.Components.WebView.Maui;
 
 namespace Diya.Presentation;
 
@@ -10,6 +11,16 @@ public static class MauiProgram
 
         builder
             .UseMauiApp<App>();
+
+#if ANDROID
+        // Keep pinch gestures native and smooth inside the Android Blazor WebView.
+        BlazorWebViewHandler.Mapper.AppendToMapping("DiyaPinchZoom", (handler, view) =>
+        {
+            handler.PlatformView.Settings.SetSupportZoom(true);
+            handler.PlatformView.Settings.BuiltInZoomControls = true;
+            handler.PlatformView.Settings.DisplayZoomControls = false;
+        });
+#endif
 
         builder.Services.AddMauiBlazorWebView();
 

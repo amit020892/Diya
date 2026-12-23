@@ -57,3 +57,30 @@ button { -webkit-tap-highlight-color: transparent; }
 #blazor-error-ui { display: none; position: fixed; right: 0; bottom: 0; left: 0; padding: 12px; background: #fff0e8; color: #552b19; text-align: center; }
 #blazor-error-ui .dismiss { margin-left: 12px; cursor: pointer; }
 @media (min-width: 600px) { .home-shell { padding: 32px 30px 38px; } .welcome { padding: 30px; } }
+
+
+/* Gentle motion: short, transform/opacity-only transitions keep scrolling responsive. */
+.home-shell { animation: diya-page-in .38s ease-out both; }
+.welcome { animation: diya-card-in .48s .04s ease-out both; }
+.library-section { animation: diya-card-in .42s .10s ease-out both; }
+.category-card { animation: diya-card-in .32s ease-out both; }
+.category-card:nth-child(2) { animation-delay: .035s; }
+.category-card:nth-child(3) { animation-delay: .07s; }
+.category-card:nth-child(4) { animation-delay: .105s; }
+.category-card:nth-child(5) { animation-delay: .14s; }
+.category-header { transition: background-color .16s ease, transform .16s ease; }
+.category-header:active { background: #fff8f0; transform: scale(.992); }
+.search-box { transition: border-color .18s ease, box-shadow .18s ease; }
+.search-box:focus-within { border-color: #d5a477; box-shadow: 0 0 0 3px #d5a47724; }
+.clear-search { cursor: pointer; }
+.item-list { animation: diya-list-in .22s ease-out both; transform-origin: top; }
+.library-item { transition: color .15s ease, padding-left .15s ease; }
+.category-card:has(.item-list) .library-item:active { padding-left: 3px; color: #8d4823; }
+.chevron { transition: transform .22s cubic-bezier(.2,.8,.2,1); }
+.empty-state { animation: diya-card-in .25s ease-out both; }
+@keyframes diya-page-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes diya-card-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes diya-list-in { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
