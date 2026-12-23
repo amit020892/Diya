@@ -140,10 +140,19 @@
 
     private int VisibleCount => VisibleCategories.Sum(category => FilterItems(category).Count);
 
-    private List<string> FilterItems(LibraryCategory category) =>
-        string.IsNullOrWhiteSpace(searchText)
-            ? category.Items
-            : category.Items.Where(item => item.Contains(searchText, StringComparison.OrdinalIgnoreCase)).ToList();
+    private List<string> FilterItems(LibraryCategory category)
+    {
+        if (string.IsNullOrWhiteSpace(searchText) ||
+            category.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            category.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+        {
+            return category.Items;
+        }
+
+        return category.Items
+            .Where(item => item.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
 
     private bool IsExpanded(string id) => expandedCategories.Contains(id);
 
