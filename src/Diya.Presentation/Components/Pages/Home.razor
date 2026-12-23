@@ -1,0 +1,164 @@
+@page "/"
+@using System.Linq
+
+<PageTitle>Diya · Your devotional library</PageTitle>
+
+<main class="home-shell">
+    <header class="topbar">
+        <div class="brand-mark" aria-hidden="true">ॐ</div>
+        <div>
+            <div class="brand-name">Diya</div>
+            <div class="brand-caption">YOUR DEVOTIONAL LIBRARY</div>
+        </div>
+    </header>
+
+    <section class="welcome">
+        <div class="eyebrow">A LITTLE MOMENT OF PEACE</div>
+        <h1>Bring devotion<br />into every day.</h1>
+        <p>Explore sacred texts, prayers and chants in one peaceful place.</p>
+        <div class="welcome-symbol" aria-hidden="true">🪔</div>
+    </section>
+
+    <section class="library-section" aria-label="Devotional library">
+        <div class="section-heading">
+            <div>
+                <div class="eyebrow">EXPLORE</div>
+                <h2>Your library</h2>
+            </div>
+            <span class="item-count">@VisibleCount items</span>
+        </div>
+
+        <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input aria-label="Search devotional library"
+                   placeholder="Search Chalisa, books, mantras..."
+                   @bind="searchText"
+                   @bind:event="oninput" />
+            @if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                <button class="clear-search" @onclick="() => searchText = string.Empty" aria-label="Clear search">×</button>
+            }
+        </label>
+
+        @if (VisibleCategories.Count == 0)
+        {
+            <div class="empty-state">
+                <div class="empty-icon">⌕</div>
+                <strong>No matching prayers found</strong>
+                <span>Try another title or category.</span>
+            </div>
+        }
+        else
+        {
+            <div class="category-list">
+                @foreach (var category in VisibleCategories)
+                {
+                    <article class="category-card">
+                        <button class="category-header" @onclick="() => ToggleCategory(category.Id)" aria-expanded="@IsExpanded(category.Id)">
+                            <span class="category-icon">@category.Icon</span>
+                            <span class="category-copy">
+                                <strong>@category.Title</strong>
+                                <small>@category.Description</small>
+                            </span>
+                            <span class="category-count">@category.Items.Count</span>
+                            <span class="chevron @(IsExpanded(category.Id) ? "expanded" : "")">⌄</span>
+                        </button>
+                        @if (IsExpanded(category.Id))
+                        {
+                            <div class="item-list">
+                                @foreach (var item in FilterItems(category))
+                                {
+                                    <div class="library-item">
+                                        <span class="item-dot"></span>
+                                        <span>@item</span>
+                                    </div>
+                                }
+                                @if (FilterItems(category).Count == 0)
+                                {
+                                    <div class="no-items">No matching items in this category.</div>
+                                }
+                            </div>
+                        }
+                    </article>
+                }
+            </div>
+        }
+    </section>
+
+    <footer class="home-footer">
+        <span>Made for moments of faith</span>
+        <span aria-hidden="true">✦</span>
+    </footer>
+</main>
+
+@code {
+    private string searchText = string.Empty;
+    private readonly HashSet<string> expandedCategories = new(StringComparer.Ordinal)
+    {
+        "chalisa"
+    };
+
+    private sealed record LibraryCategory(string Id, string Icon, string Title, string Description, List<string> Items);
+
+    private static readonly List<LibraryCategory> Categories =
+    [
+        new("chalisa", "🙏", "Chalisa", "Devotional verses for daily prayer",
+        [
+            "Hanuman Chalisa", "Shiv Chalisa", "Durga Chalisa", "Ganesh Chalisa",
+            "Krishna Chalisa", "Ram Chalisa", "Shani Chalisa"
+        ]),
+        new("ramayan", "📖", "Ramayan & Ramcharitmanas", "The story and teachings of Shri Ram",
+        [
+            "Valmiki Ramayan", "Ramcharitmanas", "Sundarkand",
+            "Bal Kand", "Ayodhya Kand", "Aranya Kand", "Kishkindha Kand",
+            "Sundar Kand", "Lanka Kand", "Uttar Kand"
+        ]),
+        new("books", "📚", "Religious Books", "Scriptures and timeless wisdom",
+        [
+            "Bhagavad Gita", "Shrimad Bhagavatam", "Vedas", "Upanishads",
+            "Mahabharata", "Vishnu Puran", "Shiv Puran", "Garuda Puran"
+        ]),
+        new("aarti", "🪔", "Aarti & Stotra", "Devotional songs and hymns",
+        [
+            "Hanuman Aarti", "Shiv Aarti", "Durga Aarti", "Ganesh Aarti",
+            "Lakshmi Aarti", "Vishnu Sahasranama", "Shiv Tandav Stotram"
+        ]),
+        new("mantras", "ॐ", "Mantras", "Sacred chants for focus and reflection",
+        [
+            "Gayatri Mantra", "Mahamrityunjaya Mantra", "Om Namah Shivaya",
+            "Hare Krishna Maha Mantra", "Shanti Mantra"
+        ])
+    ];
+
+    private List<LibraryCategory> VisibleCategories => Categories
+        .Where(category =>
+            string.IsNullOrWhiteSpace(searchText) ||
+            category.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            category.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            category.Items.Any(item => item.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
+        .ToList();
+
+    private int VisibleCount => VisibleCategories.Sum(category => FilterItems(category).Count);
+
+    private List<string> FilterItems(LibraryCategory category)
+    {
+        if (string.IsNullOrWhiteSpace(searchText) ||
+            category.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+            category.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+        {
+            return category.Items;
+        }
+
+        return category.Items
+            .Where(item => item.Contains(searchText, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private bool IsExpanded(string id) => expandedCategories.Contains(id);
+
+    private void ToggleCategory(string id)
+    {
+        if (!expandedCategories.Add(id))
+            expandedCategories.Remove(id);
+    }
+}
