@@ -56,7 +56,11 @@
                 <button @onclick="() => fontSize = Math.Max(15, fontSize - 1)">A−</button><span>@fontSize px</span><button @onclick="() => fontSize = Math.Min(28, fontSize + 1)">A+</button>
                 <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? "★ Bookmarked" : "☆ Bookmark")</button>
             </div>
-            @if (!string.IsNullOrWhiteSpace(selectedBook.YoutubeUrl))\n            {\n                <button class="youtube-button" @onclick="() => OpenYoutube(selectedBook.YoutubeUrl)">▶ Watch recitation on YouTube</button>\n            }\n            <div class="chapter-tabs">
+            @if (!string.IsNullOrWhiteSpace(selectedBook.YoutubeUrl))
+            {
+                <button class="youtube-button" @onclick="() => OpenYoutube(selectedBook.YoutubeUrl)">▶ Watch recitation on YouTube</button>
+            }
+            <div class="chapter-tabs">
                 @for (var i = 0; i < selectedBook.Chapters.Count; i++)
                 {
                     var index = i;
