@@ -8,7 +8,7 @@
 
 <PageTitle>Diya · Your devotional library</PageTitle>
 
-<main class="home-shell">
+<main class="home-shell @(selectedBook is null ? "library-home" : "reader-home")">
     <header class="topbar">
         <div class="brand-mark">ॐ</div>
         <div><div class="brand-name">Diya</div><div class="brand-caption">YOUR DEVOTIONAL LIBRARY</div></div>
@@ -27,6 +27,7 @@
             <div class="section-heading"><div><div class="eyebrow">EXPLORE</div><h2>@(showSaved ? "Saved for offline" : "Your library")</h2></div><span class="item-count">@FilteredBooks.Count books</span></div>
             <label class="search-box"><span>⌕</span><input aria-label="Search books" placeholder="Search books, prayers, mantras..." @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
             <div class="language-switch"><span>Reading language</span><div><button class="@LanguageClass("hi")" @onclick='() => language = "hi"'>हिन्दी</button><button class="@LanguageClass("en")" @onclick='() => language = "en"'>English</button></div></div>
+            <div class="book-list-scroll" aria-label="Book list">
             @if (FilteredBooks.Count == 0)
             {
                 <div class="empty-state"><strong>@(showSaved ? "No saved books yet" : "No matching books")</strong><span>@(showSaved ? "Open a book and choose Save Offline." : "Try another title or category.")</span></div>
@@ -45,6 +46,7 @@
                     }
                 </div>
             }
+            </div>
         </section>
         <nav class="bottom-nav"><button class="@(!showSaved ? "active" : "")" @onclick="() => showSaved = false">⌂<span>Home</span></button><button class="@(showSaved ? "active" : "")" @onclick="ShowSaved">▤<span>Saved</span></button></nav>
     }
@@ -128,7 +130,7 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
-            await JS.InvokeVoidAsync("diyaStartup.hide");
+            await JS.InvokeVoidAsync("diyaStartup.ready");
     }
 
     private sealed record LibraryState(List<string> Saved, List<string> Bookmarks);

@@ -8,24 +8,49 @@
     <base href="/" />
     <link rel="stylesheet" href="css/app.css" />
     <script>
-        window.diyaStartup = {
-            hide: function () {
-                const overlay = document.getElementById("startup-overlay");
-                if (!overlay) return;
-                overlay.classList.add("startup-hidden");
-                window.setTimeout(function () { overlay.remove(); }, 500);
+        window.diyaStartup = (function () {
+            let appReady = false;
+            let minimumTimePassed = false;
+            const slides = [
+                ["A little moment of peace", "Preparing your devotional library…"],
+                ["Read. Reflect. Reconnect.", "Sacred words in Hindi and English"],
+                ["Carry devotion with you", "Your saved books are available offline"]
+            ];
+            let currentSlide = 0;
+            function renderSlide() {
+                const title = document.getElementById("startup-message");
+                const caption = document.getElementById("startup-caption");
+                if (!title || !caption) return;
+                title.classList.add("startup-copy-changing");
+                window.setTimeout(function () {
+                    title.textContent = slides[currentSlide][0];
+                    caption.textContent = slides[currentSlide][1];
+                    title.classList.remove("startup-copy-changing");
+                }, 180);
+                currentSlide = (currentSlide + 1) % slides.length;
             }
-        };
+            function tryHide() {
+                if (!appReady || !minimumTimePassed) return;
+                const overlay = document.getElementById("startup-overlay");
+                if (!overlay || overlay.dataset.closing === "true") return;
+                overlay.dataset.closing = "true";
+                overlay.classList.add("startup-hidden");
+                window.setTimeout(function () { overlay.remove(); }, 550);
+            }
+            window.setInterval(renderSlide, 2400);
+            window.setTimeout(function () { minimumTimePassed = true; tryHide(); }, 8000);
+            return { ready: function () { appReady = true; tryHide(); } };
+        })();
     </script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 </head>
 <body>
     <div id="startup-overlay" class="startup-overlay" role="status" aria-label="Opening Diya">
-        <img class="startup-diya" src="images/diya-flame.gif" alt="" />
+        <div class="startup-diya-wrap"><img class="startup-diya" src="images/diya-flame.gif" alt="Animated diya" /><span class="startup-diya-glow"></span></div>
         <div class="startup-brand">Diya</div>
-        <div class="startup-message">A little moment of peace</div>
+        <div id="startup-message" class="startup-message">A little moment of peace</div>
         <div class="startup-loader" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div class="startup-caption">Preparing your library…</div>
+        <div id="startup-caption" class="startup-caption">Preparing your devotional library…</div><div class="startup-dots" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <div id="app"></div>
 </body>

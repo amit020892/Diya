@@ -35,3 +35,40 @@ html,body,#app{min-height:100%;background:#fff9f1}
 .home-shell{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
 .library-section{padding-bottom:35px}
 @media(prefers-reduced-motion:reduce){.startup-overlay{transition:none}.startup-loader span{animation:none;opacity:1}}
+
+/* Fixed library viewport: only the book collection scrolls. */
+html,body,#app{height:100%;min-height:0;overflow:hidden}
+.home-shell.library-home{display:flex;height:100dvh;min-height:0;flex-direction:column;overflow:hidden;padding:12px 18px calc(72px + env(safe-area-inset-bottom))}
+.library-home .topbar{flex:0 0 auto;margin-bottom:12px}
+.library-home .welcome{flex:0 0 auto;padding:16px 19px}
+.library-home .welcome h1{margin:7px 0 5px;font-size:clamp(24px,6vw,31px)}
+.library-home .welcome p{font-size:12px;line-height:1.45}
+.library-home .welcome-symbol{font-size:52px}
+.library-home .library-section{display:flex;flex:1 1 auto;min-height:0;flex-direction:column;margin-top:16px;padding-bottom:0}
+.library-home .section-heading,.library-home .search-box,.library-home .language-switch{flex:0 0 auto}
+.library-home .section-heading{margin-bottom:9px}
+.library-home .section-heading h2{font-size:21px}
+.library-home .search-box{min-height:44px}
+.library-home .language-switch{margin:9px 1px 5px}
+.book-list-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:5px 2px 24px 0;scrollbar-width:thin}
+.book-list-scroll .book-grid{margin-top:4px;padding-bottom:8px}
+.book-list-scroll .empty-state{margin-bottom:20px}
+.library-home .bottom-nav{z-index:8}
+.reader-home{height:100dvh;overflow-y:auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.startup-overlay{gap:12px}
+.startup-diya-wrap{position:relative;display:grid;place-items:center;width:min(62vw,240px);aspect-ratio:1}
+.startup-diya{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;animation:diya-float 2.2s ease-in-out infinite}
+.startup-diya-glow{position:absolute;inset:17%;border-radius:50%;background:#ffad35;filter:blur(38px);opacity:.3;animation:diya-glow 2.2s ease-in-out infinite}
+.startup-brand{font-size:44px}
+.startup-message{min-height:22px;transition:opacity .18s ease,transform .18s ease}
+.startup-caption{min-height:18px}
+.startup-copy-changing{opacity:0;transform:translateY(4px)}
+.startup-dots{display:flex;gap:7px;margin-top:8px}
+.startup-dots i{width:6px;height:6px;border-radius:50%;background:#f4c879;opacity:.35}
+.startup-dots i:first-child{animation:diya-pulse 2.4s infinite}
+.startup-dots i:nth-child(2){animation:diya-pulse 2.4s .8s infinite}
+.startup-dots i:nth-child(3){animation:diya-pulse 2.4s 1.6s infinite}
+@keyframes diya-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.025)}}
+@keyframes diya-glow{0%,100%{opacity:.22;transform:scale(.9)}50%{opacity:.48;transform:scale(1.08)}}
+@media(max-height:700px){.library-home .welcome{padding:10px 16px}.library-home .welcome h1{font-size:23px}.library-home .welcome p{font-size:11px}.library-home .topbar{margin-bottom:8px}.library-home .library-section{margin-top:10px}}
+@media(prefers-reduced-motion:reduce){.startup-diya,.startup-diya-glow{animation:none}.startup-copy-changing{transition:none}}
