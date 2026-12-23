@@ -18,3 +18,20 @@
 
 .youtube-button{display:flex;align-items:center;justify-content:center;width:100%;margin:0 0 15px;padding:11px 14px;border:1px solid #f0c9bc;border-radius:11px;background:#fff0eb;color:#a33b25;font-size:13px;font-weight:650}
 .youtube-button:active{transform:scale(.99)}
+
+
+/* Branded hand-off between Android's static system splash and the library UI */
+html,body,#app{min-height:100%;background:#fff9f1}
+.startup-overlay{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:24px;background:radial-gradient(ellipse at 50% 42%,#64213e 0%,#3b102b 48%,#210817 100%);color:#ffe5a7;opacity:1;transition:opacity .45s ease}
+.startup-overlay.startup-hidden{opacity:0;pointer-events:none}
+.startup-diya{display:block;width:min(54vw,210px);height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 24px #ffb12a55)}
+.startup-brand{margin-top:2px;color:#ffdf91;font-family:Georgia,serif;font-size:42px;font-weight:700;letter-spacing:.5px;text-shadow:0 2px 18px #ffb12a55}
+.startup-message{color:#f5d6b0;font-size:13px;letter-spacing:.5px}
+.startup-loader{display:flex;gap:7px;margin-top:15px}
+.startup-loader span{width:7px;height:7px;border-radius:50%;background:#ffc85c;animation:diya-pulse 1.05s ease-in-out infinite}
+.startup-loader span:nth-child(2){animation-delay:.15s}.startup-loader span:nth-child(3){animation-delay:.3s}
+.startup-caption{margin-top:5px;color:#d9b7a0;font-size:11px;letter-spacing:.35px}
+@keyframes diya-pulse{0%,80%,100%{opacity:.35;transform:scale(.75)}40%{opacity:1;transform:scale(1.2)}}
+.home-shell{padding-bottom:calc(145px + env(safe-area-inset-bottom))}
+.library-section{padding-bottom:35px}
+@media(prefers-reduced-motion:reduce){.startup-overlay{transition:none}.startup-loader span{animation:none;opacity:1}}

@@ -2,6 +2,9 @@
 @using System.Text.Json
 @using Microsoft.Maui.ApplicationModel.DataTransfer
 @using Microsoft.Maui.Storage
+@using Microsoft.JSInterop
+
+@inject IJSRuntime JS
 
 <PageTitle>Diya · Your devotional library</PageTitle>
 
@@ -122,6 +125,12 @@
             }
         } catch { }
     }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            await JS.InvokeVoidAsync("diyaStartup.hide");
+    }
+
     private sealed record LibraryState(List<string> Saved, List<string> Bookmarks);
     private string LanguageClass(string value) => language == value ? "language-active" : "";
     private void OpenBook(Book book) { selectedBook = book; chapterIndex = 0; fontSize = 19; }
