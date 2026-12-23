@@ -141,7 +141,8 @@
         if (!bookmarks.Add(key)) bookmarks.Remove(key);
         await PersistState();
     }
-    private async Task OpenYoutube(string url) { await Launcher.Default.OpenAsync(url); }\n    private async Task ExportBook(Book book) {
+    private async Task OpenYoutube(string url) { await Launcher.Default.OpenAsync(url); }
+    private async Task ExportBook(Book book) {
         var lines = new List<string> { book.Title, book.HindiTitle, "", book.Description, book.HindiDescription, "" };
         foreach (var chapter in book.Chapters) {
             lines.Add(chapter.Title); lines.Add(chapter.EnglishText); lines.Add("");
