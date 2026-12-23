@@ -1,13 +1,11 @@
 using Android.App;
 using Android.Content.PM;
-using Microsoft.Maui;
 
 namespace Diya.Presentation;
 
 [Activity(
-    Theme = "@android:style/Theme.Material.Light.NoActionBar",
+    Theme = "@style/Maui.SplashTheme",
     MainLauncher = true,
-    Exported = true,
     ConfigurationChanges = ConfigChanges.ScreenSize
         | ConfigChanges.Orientation
         | ConfigChanges.UiMode
