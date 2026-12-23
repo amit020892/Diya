@@ -34,3 +34,7 @@ dotnet build src/Diya.Presentation/Diya.Presentation.csproj -f net10.0-android
 - Netlify Deploy: separate workflow for the web output.
 
 These workflows remain separate; a release/deploy must use the artifact from the intended successful build run.
+
+## Hanuman Chalisa content source
+
+The complete Hindi Hanuman Chalisa entry includes the two opening dohas, all forty chaupais and the concluding doha. Its Devanagari recension was checked against the [Detailed Shri Hanuman Chalisa reference](https://ecology.yoga/wp-content/uploads/2022/02/Detailed-Shri-Hanuman-Chalisa-11p.pdf). The English lines in the app are original concise meanings written for Diya, not a reproduction of that PDF translation. Recitation link: [T-Series Bhakti Sagar – Hanuman Chalisa](https://www.youtube.com/watch?v=72gEgMbZ2Uk).
