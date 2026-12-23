@@ -7,23 +7,47 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-
       - name: Install MAUI Android workload
         run: dotnet workload install maui-android
-
       - name: Restore
         run: dotnet restore src/Diya.Presentation/Diya.Presentation.csproj
-
-      - name: Build Android
-        run: dotnet build src/Diya.Presentation/Diya.Presentation.csproj -f net10.0-android -c Release --no-restore
+      - name: Publish Android APK
+        run: dotnet publish src/Diya.Presentation/Diya.Presentation.csproj -f net10.0-android -c Release --no-restore -p:AndroidPackageFormat=apk
+      - name: Prepare APK and Netlify site
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $apk = Get-ChildItem "src/Diya.Presentation/bin/Release" -Filter "*.apk" -Recurse | Select-Object -First 1
+          if (-not $apk) { throw "No APK was produced." }
+          New-Item -ItemType Directory -Force -Path publish, netlify-site | Out-Null
+          Copy-Item $apk.FullName publish/diya.apk -Force
+          Copy-Item $apk.FullName netlify-site/diya.apk -Force
+          $hash = (Get-FileHash publish/diya.apk -Algorithm SHA256).Hash.ToLower()
+          "$hash  diya.apk" | Set-Content publish/diya.apk.sha256
+          "$hash  diya.apk" | Set-Content netlify-site/diya.apk.sha256
+          @'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diya — Devotional Library</title></head><body style="font-family:system-ui;max-width:600px;margin:15vh auto;padding:24px;text-align:center;background:#fbf7ef;color:#34251b"><h1>Diya</h1><p>Your devotional library for Chalisa, Ramayan, sacred books, Aarti, Stotra and Mantras.</p><a style="display:inline-block;padding:14px 24px;background:#8b4513;color:white;border-radius:10px;text-decoration:none" href="./diya.apk">Download Diya for Android</a></body></html>
+          '@ | Set-Content netlify-site/index.html -Encoding utf8
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: diya-build-output
+          path: |
+            publish/diya.apk
+            publish/diya.apk.sha256
+            netlify-site/index.html
+            netlify-site/diya.apk
+            netlify-site/diya.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
