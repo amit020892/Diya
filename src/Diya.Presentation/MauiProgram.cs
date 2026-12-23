@@ -14,7 +14,7 @@ public static class MauiProgram
 
 #if ANDROID
         // Keep pinch gestures native and smooth inside the Android Blazor WebView.
-        BlazorWebViewHandler.Mapper.AppendToMapping("DiyaPinchZoom", (handler, view) =>
+        BlazorWebViewHandler.BlazorWebViewMapper.AppendToMapping("DiyaPinchZoom", (handler, view) =>
         {
             handler.PlatformView.Settings.SetSupportZoom(true);
             handler.PlatformView.Settings.BuiltInZoomControls = true;
