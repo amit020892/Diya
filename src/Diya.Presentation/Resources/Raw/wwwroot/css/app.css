@@ -105,3 +105,12 @@ html,body,#app{height:100%;min-height:0;overflow:hidden}
   .startup-brand{font-size:34px}
   .home-shell.library-home{padding-top:calc(20px + env(safe-area-inset-top))}
 }
+
+
+/* First-launch language preference */
+.language-onboarding{display:flex;min-height:100%;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:32px 24px;text-align:center}
+.language-onboarding .welcome-symbol{font-size:64px}
+.language-onboarding h1{margin:0;font-size:clamp(30px,7vw,42px);line-height:1.15}
+.language-onboarding p{max-width:340px;margin:0 0 12px;color:var(--muted,#8d7b82);line-height:1.6}
+.language-choice{width:min(100%,340px);min-height:58px;border:1px solid rgba(255,255,255,.16);border-radius:18px;background:rgba(255,255,255,.08);color:inherit;font-size:20px;font-weight:700}
+.language-choice:active{transform:scale(.98)}

@@ -37,7 +37,7 @@
                 overlay.classList.add("startup-hidden");
                 window.setTimeout(function () { overlay.remove(); }, 550);
             }
-            window.setInterval(renderSlide, 2400);
+            window.setInterval(renderSlide, 4200);
             window.setTimeout(function () { minimumTimePassed = true; tryHide(); }, 8000);
             return { ready: function () { appReady = true; tryHide(); } };
         })();

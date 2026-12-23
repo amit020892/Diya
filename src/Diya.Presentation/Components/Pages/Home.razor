@@ -9,24 +9,35 @@
 <PageTitle>Diya · Your devotional library</PageTitle>
 
 <main class="home-shell @(selectedBook is null ? "library-home" : "reader-home")">
+    @if (!languageChosen)
+    {
+        <section class="language-onboarding">
+            <div class="welcome-symbol">🪔</div><div class="eyebrow">WELCOME TO DIYA</div>
+            <h1>Choose your language</h1><p>Select your preferred language. The entire app will use this language.</p>
+            <button class="language-choice" @onclick='() => SetLanguage("hi")'>हिन्दी</button>
+            <button class="language-choice" @onclick='() => SetLanguage("en")'>English</button>
+        </section>
+    }
+    else
+    {
     <header class="topbar">
         <div class="brand-mark">ॐ</div>
-        <div><div class="brand-name">Diya</div><div class="brand-caption">YOUR DEVOTIONAL LIBRARY</div></div>
+        <div><div class="brand-name">Diya</div><div class="brand-caption">@(language == "hi" ? "आपका भक्ति पुस्तकालय" : "YOUR DEVOTIONAL LIBRARY")</div></div>
         <button class="saved-shortcut" @onclick="ShowSaved">♡ @savedIds.Count</button>
     </header>
 
     @if (selectedBook is null)
     {
         <section class="welcome">
-            <div class="eyebrow">A LITTLE MOMENT OF PEACE</div>
-            <h1>Bring devotion<br />into every day.</h1>
-            <p>Sacred reading in Hindi and English. Save your favourites for peaceful moments, anywhere.</p>
+            <div class="eyebrow">@(language == "hi" ? "शान्ति का एक छोटा-सा क्षण" : "A LITTLE MOMENT OF PEACE")</div>
+            <h1>@(language == "hi" ? "हर दिन में भक्ति<br />का प्रकाश लाएँ।" : "Bring devotion<br />into every day.")</h1>
+            <p>@(language == "hi" ? "हिन्दी में भक्तिपूर्ण पाठ पढ़ें और अपनी पसंदीदा रचनाएँ सहेजें।" : "Sacred reading in Hindi and English. Save your favourites for peaceful moments, anywhere.")</p>
             <div class="welcome-symbol">🪔</div>
         </section>
         <section class="library-section">
-            <div class="section-heading"><div><div class="eyebrow">EXPLORE</div><h2>@(showSaved ? "Saved for offline" : "Your library")</h2></div><span class="item-count">@FilteredBooks.Count books</span></div>
-            <label class="search-box"><span>⌕</span><input aria-label="Search books" placeholder="Search books, prayers, mantras..." @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
-            <div class="language-switch"><span>Reading language</span><div><button class="@LanguageClass("hi")" @onclick='() => language = "hi"'>हिन्दी</button><button class="@LanguageClass("en")" @onclick='() => language = "en"'>English</button></div></div>
+            <div class="section-heading"><div><div class="eyebrow">@(language == "hi" ? "अन्वेषण" : "EXPLORE")</div><h2>@(showSaved ? (language == "hi" ? "ऑफ़लाइन के लिए सहेजे" : "Saved for offline") : (language == "hi" ? "आपका पुस्तकालय" : "Your library"))</h2></div><span class="item-count">@FilteredBooks.Count @(language == "hi" ? "पुस्तकें" : "books")</span></div>
+            <label class="search-box"><span>⌕</span><input aria-label="Search books" placeholder="@(language == "hi" ? "पुस्तकें, प्रार्थनाएँ खोजें..." : "Search books, prayers, mantras...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
+            <div class="language-switch"><span>@(language == "hi" ? "ऐप की भाषा" : "App language")</span><div><button class="@LanguageClass("hi")" @onclick='() => SetLanguage("hi")'>हिन्दी</button><button class="@LanguageClass("en")" @onclick='() => SetLanguage("en")'>English</button></div></div>
             <div class="book-list-scroll" aria-label="Book list">
             @if (FilteredBooks.Count == 0)
             {
@@ -40,7 +51,7 @@
                         <article class="book-card">
                             <button class="book-cover @book.Tone" @onclick="() => OpenBook(book)"><span>@book.Symbol</span><small>DIYA LIBRARY</small></button>
                             <div class="book-info"><strong>@(language == "hi" ? book.HindiTitle : book.Title)</strong><small>@book.Category · @(language == "hi" ? "हिन्दी और अंग्रेज़ी" : "Hindi & English")</small>
-                                <div class="book-actions"><button class="primary-small" @onclick="() => OpenBook(book)">Read</button><button class="icon-small" title="Save offline" @onclick="() => ToggleSave(book.Id)">@(savedIds.Contains(book.Id) ? "✓" : "♡")</button><button class="icon-small" title="Download / share" @onclick="() => ExportBook(book)">↓</button></div>
+                                <div class="book-actions"><button class="primary-small" @onclick="() => OpenBook(book)">@(language == "hi" ? "पढ़ें" : "Read")</button><button class="icon-small" title="Save offline" @onclick="() => ToggleSave(book.Id)">@(savedIds.Contains(book.Id) ? "✓" : "♡")</button><button class="icon-small" title="Download / share" @onclick="() => ExportBook(book)">↓</button></div>
                             </div>
                         </article>
                     }
@@ -52,18 +63,18 @@
     }
     else
     {
-        <section class="reader-top"><button class="back-button" @onclick="CloseBook">‹ Library</button><span>@(language == "hi" ? "पठन मोड" : "READING MODE")</span></section>
+        <section class="reader-top"><button class="back-button" @onclick="CloseBook">‹ @(language == "hi" ? "पुस्तकालय" : "Library")</button><span>@(language == "hi" ? "पठन मोड" : "READING MODE")</span></section>
         <article class="reader">
             <div class="reader-kicker">DIYA · @(language == "hi" ? selectedBook.CategoryHindi : selectedBook.Category)</div>
             <h1>@(language == "hi" ? selectedBook.HindiTitle : selectedBook.Title)</h1>
             <p class="reader-description">@(language == "hi" ? selectedBook.HindiDescription : selectedBook.Description)</p>
             <div class="reader-toolbar">
                 <button @onclick="() => fontSize = Math.Max(15, fontSize - 1)">A−</button><span>@fontSize px</span><button @onclick="() => fontSize = Math.Min(28, fontSize + 1)">A+</button>
-                <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? "★ Bookmarked" : "☆ Bookmark")</button>
+                <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? (language == "hi" ? "★ बुकमार्क किया" : "★ Bookmarked") : (language == "hi" ? "☆ बुकमार्क" : "☆ Bookmark"))</button>
             </div>
             @if (!string.IsNullOrWhiteSpace(selectedBook.YoutubeUrl))
             {
-                <button class="youtube-button" @onclick="() => OpenYoutube(selectedBook.YoutubeUrl)">▶ Watch recitation on YouTube</button>
+                <button class="youtube-button" @onclick="() => OpenYoutube(selectedBook.YoutubeUrl)">▶ @(language == "hi" ? "YouTube पर पाठ सुनें" : "Watch recitation on YouTube")</button>
             }
             <div class="chapter-tabs">
                 @for (var i = 0; i < selectedBook.Chapters.Count; i++)
@@ -77,9 +88,10 @@
                 @foreach (var paragraph in (language == "hi" ? selectedBook.Chapters[chapterIndex].HindiText : selectedBook.Chapters[chapterIndex].EnglishText).Split("\n\n"))
                 { <p>@paragraph</p> }
             </div>
-            <div class="reader-footer"><button @onclick="() => ToggleSave(selectedBook.Id)">@(savedIds.Contains(selectedBook.Id) ? "✓ Saved offline" : "♡ Save offline")</button><button @onclick="() => ExportBook(selectedBook)">↓ Download / Share</button></div>
+            <div class="reader-footer"><button @onclick="() => ToggleSave(selectedBook.Id)">@(savedIds.Contains(selectedBook.Id) ? (language == "hi" ? "✓ ऑफ़लाइन सहेजा" : "✓ Saved offline") : (language == "hi" ? "♡ ऑफ़लाइन सहेजें" : "♡ Save offline"))</button><button @onclick="() => ExportBook(selectedBook)">↓ @(language == "hi" ? "डाउनलोड / साझा करें" : "Download / Share")</button></div>
             <p class="content-note">@(language == "hi" ? selectedBook.HindiNote : selectedBook.Note)</p>
         </article>
+    }
     }
 </main>
 
@@ -104,6 +116,7 @@
 
     private string searchText = "";
     private string language = "hi";
+    private bool languageChosen;
     private bool showSaved;
     private int fontSize = 19;
     private int chapterIndex;
@@ -123,7 +136,7 @@
             var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
             if (File.Exists(path)) {
                 var state = JsonSerializer.Deserialize<LibraryState>(await File.ReadAllTextAsync(path));
-                if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); }
+                if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); language = state.Language == "en" ? "en" : "hi"; languageChosen = true; }
             }
         } catch { }
     }
@@ -133,14 +146,15 @@
             await JS.InvokeVoidAsync("diyaStartup.ready");
     }
 
-    private sealed record LibraryState(List<string> Saved, List<string> Bookmarks);
+    private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi");
     private string LanguageClass(string value) => language == value ? "language-active" : "";
+    private async Task SetLanguage(string value) { language = value; languageChosen = true; await PersistState(); }
     private void OpenBook(Book book) { selectedBook = book; chapterIndex = 0; fontSize = 19; }
     private void CloseBook() => selectedBook = null;
     private void ShowSaved() { showSaved = true; selectedBook = null; }
     private async Task PersistState() {
         var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
-        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList())));
+        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), language)));
     }
     private async Task ToggleSave(string id) {
         if (!savedIds.Add(id)) savedIds.Remove(id);
