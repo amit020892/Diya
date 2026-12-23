@@ -1,164 +1,152 @@
 @page "/"
-@using System.Linq
+@using System.Text.Json
+@using Microsoft.Maui.ApplicationModel.DataTransfer
+@using Microsoft.Maui.Storage
+@inject IJSRuntime JS
 
 <PageTitle>Diya · Your devotional library</PageTitle>
 
 <main class="home-shell">
     <header class="topbar">
-        <div class="brand-mark" aria-hidden="true">ॐ</div>
-        <div>
-            <div class="brand-name">Diya</div>
-            <div class="brand-caption">YOUR DEVOTIONAL LIBRARY</div>
-        </div>
+        <div class="brand-mark">ॐ</div>
+        <div><div class="brand-name">Diya</div><div class="brand-caption">YOUR DEVOTIONAL LIBRARY</div></div>
+        <button class="saved-shortcut" @onclick="ShowSaved">♡ @savedIds.Count</button>
     </header>
 
-    <section class="welcome">
-        <div class="eyebrow">A LITTLE MOMENT OF PEACE</div>
-        <h1>Bring devotion<br />into every day.</h1>
-        <p>Explore sacred texts, prayers and chants in one peaceful place.</p>
-        <div class="welcome-symbol" aria-hidden="true">🪔</div>
-    </section>
-
-    <section class="library-section" aria-label="Devotional library">
-        <div class="section-heading">
-            <div>
-                <div class="eyebrow">EXPLORE</div>
-                <h2>Your library</h2>
-            </div>
-            <span class="item-count">@VisibleCount items</span>
-        </div>
-
-        <label class="search-box">
-            <span aria-hidden="true">⌕</span>
-            <input aria-label="Search devotional library"
-                   placeholder="Search Chalisa, books, mantras..."
-                   @bind="searchText"
-                   @bind:event="oninput" />
-            @if (!string.IsNullOrWhiteSpace(searchText))
+    @if (selectedBook is null)
+    {
+        <section class="welcome">
+            <div class="eyebrow">A LITTLE MOMENT OF PEACE</div>
+            <h1>Bring devotion<br />into every day.</h1>
+            <p>Sacred reading in Hindi and English. Save your favourites for peaceful moments, anywhere.</p>
+            <div class="welcome-symbol">🪔</div>
+        </section>
+        <section class="library-section">
+            <div class="section-heading"><div><div class="eyebrow">EXPLORE</div><h2>@(showSaved ? "Saved for offline" : "Your library")</h2></div><span class="item-count">@FilteredBooks.Count books</span></div>
+            <label class="search-box"><span>⌕</span><input aria-label="Search books" placeholder="Search books, prayers, mantras..." @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
+            <div class="language-switch"><span>Reading language</span><div><button class="@LanguageClass("hi")" @onclick='() => language = "hi"'>हिन्दी</button><button class="@LanguageClass("en")" @onclick='() => language = "en"'>English</button></div></div>
+            @if (FilteredBooks.Count == 0)
             {
-                <button class="clear-search" @onclick="() => searchText = string.Empty" aria-label="Clear search">×</button>
+                <div class="empty-state"><strong>@(showSaved ? "No saved books yet" : "No matching books")</strong><span>@(showSaved ? "Open a book and choose Save Offline." : "Try another title or category.")</span></div>
             }
-        </label>
-
-        @if (VisibleCategories.Count == 0)
-        {
-            <div class="empty-state">
-                <div class="empty-icon">⌕</div>
-                <strong>No matching prayers found</strong>
-                <span>Try another title or category.</span>
-            </div>
-        }
-        else
-        {
-            <div class="category-list">
-                @foreach (var category in VisibleCategories)
-                {
-                    <article class="category-card">
-                        <button class="category-header" @onclick="() => ToggleCategory(category.Id)" aria-expanded="@IsExpanded(category.Id)">
-                            <span class="category-icon">@category.Icon</span>
-                            <span class="category-copy">
-                                <strong>@category.Title</strong>
-                                <small>@category.Description</small>
-                            </span>
-                            <span class="category-count">@category.Items.Count</span>
-                            <span class="chevron @(IsExpanded(category.Id) ? "expanded" : "")">⌄</span>
-                        </button>
-                        @if (IsExpanded(category.Id))
-                        {
-                            <div class="item-list">
-                                @foreach (var item in FilterItems(category))
-                                {
-                                    <div class="library-item">
-                                        <span class="item-dot"></span>
-                                        <span>@item</span>
-                                    </div>
-                                }
-                                @if (FilterItems(category).Count == 0)
-                                {
-                                    <div class="no-items">No matching items in this category.</div>
-                                }
+            else
+            {
+                <div class="book-grid">
+                    @foreach (var book in FilteredBooks)
+                    {
+                        <article class="book-card">
+                            <button class="book-cover @book.Tone" @onclick="() => OpenBook(book)"><span>@book.Symbol</span><small>DIYA LIBRARY</small></button>
+                            <div class="book-info"><strong>@(language == "hi" ? book.HindiTitle : book.Title)</strong><small>@book.Category · @(language == "hi" ? "हिन्दी और अंग्रेज़ी" : "Hindi & English")</small>
+                                <div class="book-actions"><button class="primary-small" @onclick="() => OpenBook(book)">Read</button><button class="icon-small" title="Save offline" @onclick="() => ToggleSave(book.Id)">@(savedIds.Contains(book.Id) ? "✓" : "♡")</button><button class="icon-small" title="Download / share" @onclick="() => ExportBook(book)">↓</button></div>
                             </div>
-                        }
-                    </article>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+        <nav class="bottom-nav"><button class="@(!showSaved ? "active" : "")" @onclick="() => showSaved = false">⌂<span>Home</span></button><button class="@(showSaved ? "active" : "")" @onclick="ShowSaved">▤<span>Saved</span></button></nav>
+    }
+    else
+    {
+        <section class="reader-top"><button class="back-button" @onclick="CloseBook">‹ Library</button><span>@(language == "hi" ? "पठन मोड" : "READING MODE")</span></section>
+        <article class="reader">
+            <div class="reader-kicker">DIYA · @(language == "hi" ? selectedBook.CategoryHindi : selectedBook.Category)</div>
+            <h1>@(language == "hi" ? selectedBook.HindiTitle : selectedBook.Title)</h1>
+            <p class="reader-description">@(language == "hi" ? selectedBook.HindiDescription : selectedBook.Description)</p>
+            <div class="reader-toolbar">
+                <button @onclick="() => fontSize = Math.Max(15, fontSize - 1)">A−</button><span>@fontSize px</span><button @onclick="() => fontSize = Math.Min(28, fontSize + 1)">A+</button>
+                <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? "★ Bookmarked" : "☆ Bookmark")</button>
+            </div>
+            <div class="chapter-tabs">
+                @for (var i = 0; i < selectedBook.Chapters.Count; i++)
+                {
+                    var index = i;
+                    <button class="@(chapterIndex == index ? "selected" : "")" @onclick="() => chapterIndex = index">@(language == "hi" ? selectedBook.Chapters[index].HindiTitle : selectedBook.Chapters[index].Title)</button>
                 }
             </div>
-        }
-    </section>
-
-    <footer class="home-footer">
-        <span>Made for moments of faith</span>
-        <span aria-hidden="true">✦</span>
-    </footer>
+            <h2>@(language == "hi" ? selectedBook.Chapters[chapterIndex].HindiTitle : selectedBook.Chapters[chapterIndex].Title)</h2>
+            <div class="reader-text" style="font-size:@(fontSize)px">
+                @foreach (var paragraph in (language == "hi" ? selectedBook.Chapters[chapterIndex].HindiText : selectedBook.Chapters[chapterIndex].EnglishText).Split("\n\n"))
+                { <p>@paragraph</p> }
+            </div>
+            <div class="reader-footer"><button @onclick="() => ToggleSave(selectedBook.Id)">@(savedIds.Contains(selectedBook.Id) ? "✓ Saved offline" : "♡ Save offline")</button><button @onclick="() => ExportBook(selectedBook)">↓ Download / Share</button></div>
+            <p class="content-note">@(language == "hi" ? selectedBook.HindiNote : selectedBook.Note)</p>
+        </article>
+    }
 </main>
 
 @code {
-    private string searchText = string.Empty;
-    private readonly HashSet<string> expandedCategories = new(StringComparer.Ordinal)
-    {
-        "chalisa"
-    };
-
-    private sealed record LibraryCategory(string Id, string Icon, string Title, string Description, List<string> Items);
-
-    private static readonly List<LibraryCategory> Categories =
+    private sealed record Chapter(string Title, string HindiTitle, string EnglishText, string HindiText);
+    private sealed record Book(string Id, string Title, string HindiTitle, string Category, string CategoryHindi, string Description, string HindiDescription, string Symbol, string Tone, string Note, string HindiNote, List<Chapter> Chapters);
+    private static readonly List<Book> Books =
     [
-        new("chalisa", "🙏", "Chalisa", "Devotional verses for daily prayer",
-        [
-            "Hanuman Chalisa", "Shiv Chalisa", "Durga Chalisa", "Ganesh Chalisa",
-            "Krishna Chalisa", "Ram Chalisa", "Shani Chalisa"
-        ]),
-        new("ramayan", "📖", "Ramayan & Ramcharitmanas", "The story and teachings of Shri Ram",
-        [
-            "Valmiki Ramayan", "Ramcharitmanas", "Sundarkand",
-            "Bal Kand", "Ayodhya Kand", "Aranya Kand", "Kishkindha Kand",
-            "Sundar Kand", "Lanka Kand", "Uttar Kand"
-        ]),
-        new("books", "📚", "Religious Books", "Scriptures and timeless wisdom",
-        [
-            "Bhagavad Gita", "Shrimad Bhagavatam", "Vedas", "Upanishads",
-            "Mahabharata", "Vishnu Puran", "Shiv Puran", "Garuda Puran"
-        ]),
-        new("aarti", "🪔", "Aarti & Stotra", "Devotional songs and hymns",
-        [
-            "Hanuman Aarti", "Shiv Aarti", "Durga Aarti", "Ganesh Aarti",
-            "Lakshmi Aarti", "Vishnu Sahasranama", "Shiv Tandav Stotram"
-        ]),
-        new("mantras", "ॐ", "Mantras", "Sacred chants for focus and reflection",
-        [
-            "Gayatri Mantra", "Mahamrityunjaya Mantra", "Om Namah Shivaya",
-            "Hare Krishna Maha Mantra", "Shanti Mantra"
-        ])
+        new("gita", "Bhagavad Gita", "श्रीमद्भगवद्गीता", "Sacred scripture", "पवित्र ग्रन्थ", "The dialogue between Shri Krishna and Arjuna.", "श्रीकृष्ण और अर्जुन के बीच दिव्य संवाद।", "गीता", "cover-gold", "Original, concise explanatory rendering for this starter edition. A complete, sourced edition will be added separately.", "इस प्रारम्भिक संस्करण के लिए सरल भावार्थ। सम्पूर्ण, स्रोत-सहित संस्करण अलग से जोड़ा जाएगा।",
+        [new("Chapter 1 · Arjuna's Dilemma", "अध्याय १ · अर्जुन विषाद योग", "On the field of Kurukshetra, Arjuna sees his teachers, relatives and friends gathered on both sides. Overcome by grief and compassion, he lays down his bow and struggles to understand what the right action should be.\n\nThis opening chapter introduces the human conflict that leads to Shri Krishna's teaching: duty, compassion, clarity and the search for wisdom.", "कुरुक्षेत्र की भूमि पर अर्जुन अपने गुरुजनों, सम्बन्धियों और मित्रों को दोनों सेनाओं में खड़ा देखते हैं। करुणा और शोक से व्याकुल होकर वे अपना धनुष रख देते हैं और समझ नहीं पाते कि उचित कर्म क्या है।\n\nयह पहला अध्याय उस मानवीय द्वन्द्व का परिचय देता है, जहाँ से श्रीकृष्ण का उपदेश आरम्भ होता है—कर्तव्य, करुणा, विवेक और ज्ञान की खोज।"),
+         new("Chapter 2 · The Yoga of Wisdom", "अध्याय २ · सांख्य योग", "Shri Krishna begins by guiding Arjuna beyond despair. The wise understand that the Self is not destroyed when the body changes. Krishna then explains steadiness, selfless action and the discipline of a balanced mind.\n\nThe teaching invites us to act with sincerity while remaining free from attachment to the fruits of action.", "श्रीकृष्ण अर्जुन को विषाद से ऊपर उठने का मार्ग बताते हैं। ज्ञानी समझते हैं कि शरीर के बदलने पर आत्मा का नाश नहीं होता। इसके बाद वे स्थिर बुद्धि, निष्काम कर्म और समभाव का महत्व समझाते हैं।\n\nयह उपदेश हमें कर्मफल के मोह से मुक्त रहकर निष्ठा और संतुलन के साथ कर्म करने की प्रेरणा देता है।")]),
+        new("hanuman-chalisa", "Hanuman Chalisa", "हनुमान चालीसा", "Daily prayer", "दैनिक प्रार्थना", "Forty devotional verses in praise of Shri Hanuman.", "श्री हनुमान जी की स्तुति में चालीस चौपाइयाँ।", "हनुमान", "cover-saffron", "Traditional devotional text. This starter reader includes an introductory selection; the complete verified text will be added in a content update.", "पारम्परिक भक्तिपाठ। इस प्रारम्भिक रीडर में आरम्भिक अंश है; पूर्ण सत्यापित पाठ आगामी सामग्री अपडेट में जोड़ा जाएगा।",
+        [new("Opening Doha & Chaupai", "प्रारम्भिक दोहा और चौपाई", "With the dust of my revered teacher's feet, I cleanse the mirror of my mind. I narrate the pure glory of Shri Rama, which grants the four fruits of life.\n\nVictory to Hanuman, ocean of wisdom and virtue. Victory to the lord of the vanaras, illuminator of the three worlds.", "श्री गुरु के चरण-कमलों की धूल से अपने मन रूपी दर्पण को स्वच्छ करके, श्री रघुवीर के निर्मल यश का वर्णन करता हूँ, जो चारों फल प्रदान करने वाला है।\n\nजय हनुमान ज्ञान गुण सागर। जय कपीस तिहुँ लोक उजागर।"),
+         new("Prayer & Reflection", "प्रार्थना और मनन", "Remember Shri Hanuman with humility, courage and devotion. Let strength be guided by wisdom, and let service be offered without pride.", "विनम्रता, साहस और भक्ति के साथ श्री हनुमान का स्मरण करें। शक्ति को विवेक दिशा दे और सेवा अहंकार से रहित हो।")]),
+        new("ramcharitmanas", "Ramcharitmanas", "श्रीरामचरितमानस", "Epic poetry", "महाकाव्य", "The devotional retelling of Shri Rama's story by Goswami Tulsidas.", "गोस्वामी तुलसीदास द्वारा रचित श्रीराम की भक्तिमय कथा।", "राम", "cover-rose", "A short editorial introduction is provided here, not a complete reproduction of the work. Edition and source details will accompany future text releases.", "यहाँ संक्षिप्त परिचय दिया गया है, सम्पूर्ण ग्रन्थ नहीं। भविष्य के पाठ संस्करणों के साथ संस्करण और स्रोत का विवरण होगा।",
+        [new("Bala Kanda · Introduction", "बालकाण्ड · परिचय", "Ramcharitmanas begins with reverence, prayer and the celebration of the divine name. The Bala Kanda introduces the setting and the birth and early life of Shri Rama.\n\nIts enduring themes include devotion, humility, righteousness and the grace that guides human life.", "रामचरितमानस का आरम्भ वन्दना, प्रार्थना और प्रभु-नाम की महिमा से होता है। बालकाण्ड में कथा की भूमिका तथा श्रीराम के जन्म और बाललीलाओं का वर्णन आता है।\n\nइसके प्रमुख भाव हैं—भक्ति, विनम्रता, धर्म और जीवन का मार्गदर्शन करने वाली कृपा।"),
+         new("Ayodhya Kanda · Introduction", "अयोध्याकाण्ड · परिचय", "The Ayodhya Kanda explores promise, sacrifice, family bonds and the difficult choices that uphold dharma. Rama's journey into the forest becomes a lesson in integrity and acceptance.", "अयोध्याकाण्ड वचन, त्याग, पारिवारिक सम्बन्ध और धर्म की रक्षा करने वाले कठिन निर्णयों का वर्णन करता है। श्रीराम का वनगमन मर्यादा और धैर्य की प्रेरणा देता है।")]),
+        new("gayatri", "Gayatri Mantra", "गायत्री मन्त्र", "Sacred mantra", "पवित्र मन्त्र", "A revered Vedic mantra for illumination and wisdom.", "प्रकाश और सद्बुद्धि की प्रार्थना करने वाला वैदिक मन्त्र।", "ॐ", "cover-indigo", "Mantra text is traditional. The English and Hindi explanations here are original concise meanings.", "मन्त्र पारम्परिक है। हिन्दी और अंग्रेज़ी में दिया गया भावार्थ सरल मौलिक व्याख्या है।",
+        [new("Mantra & Meaning", "मन्त्र और भावार्थ", "ॐ भूर् भुवः स्वः । तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ॥\n\nMeaning: We meditate upon the divine radiance of the source of life. May that light inspire and guide our understanding.", "ॐ भूर् भुवः स्वः । तत्सवितुर्वरेण्यं भर्गो देवस्य धीमहि । धियो यो नः प्रचोदयात् ॥\n\nभावार्थ: हम जीवन के दिव्य प्रकाश का ध्यान करते हैं। वह प्रकाश हमारी बुद्धि को प्रेरित करे और सद्मार्ग दिखाए।")]),
+        new("shiv-puran", "Shiva Purana", "शिव पुराण", "Purana", "पुराण", "Stories and teachings associated with Bhagवान Shiva.", "भगवान शिव से सम्बन्धित कथाएँ और उपदेश।", "शिव", "cover-slate", "This is a thematic introduction, not the full Purana text. Public-domain source editions will be identified before adding full chapters.", "यह विषय-परिचय है, सम्पूर्ण पुराण-पाठ नहीं। पूर्ण अध्याय जोड़ने से पहले सार्वजनिक स्रोत संस्करण की पहचान की जाएगी।",
+        [new("Introduction", "परिचय", "The Shiva Purana celebrates Shiva as the supreme reality and explores devotion, creation, sacred places and the meaning of spiritual practice. Its stories invite reflection on compassion, simplicity and inner freedom.", "शिव पुराण भगवान शिव की महिमा, सृष्टि, तीर्थों और साधना के अर्थ का वर्णन करता है। इसकी कथाएँ करुणा, सरलता और आन्तरिक मुक्ति पर मनन करने की प्रेरणा देती हैं।")])
     ];
 
-    private List<LibraryCategory> VisibleCategories => Categories
-        .Where(category =>
-            string.IsNullOrWhiteSpace(searchText) ||
-            category.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-            category.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-            category.Items.Any(item => item.Contains(searchText, StringComparison.OrdinalIgnoreCase)))
-        .ToList();
+    private string searchText = "";
+    private string language = "hi";
+    private bool showSaved;
+    private int fontSize = 19;
+    private int chapterIndex;
+    private Book? selectedBook;
+    private HashSet<string> savedIds = new(StringComparer.Ordinal);
+    private HashSet<string> bookmarks = new(StringComparer.Ordinal);
+    private bool bookmarked => selectedBook is not null && bookmarks.Contains($"{selectedBook.Id}:{chapterIndex}");
 
-    private int VisibleCount => VisibleCategories.Sum(category => FilterItems(category).Count);
+    private List<Book> FilteredBooks => Books.Where(b => (!showSaved || savedIds.Contains(b.Id)) &&
+        (string.IsNullOrWhiteSpace(searchText) || b.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+         b.HindiTitle.Contains(searchText, StringComparison.OrdinalIgnoreCase) || b.Category.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
+         b.CategoryHindi.Contains(searchText, StringComparison.OrdinalIgnoreCase))).ToList();
 
-    private List<string> FilterItems(LibraryCategory category)
+    protected override async Task OnInitializedAsync()
     {
-        if (string.IsNullOrWhiteSpace(searchText) ||
-            category.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-            category.Description.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-        {
-            return category.Items;
-        }
-
-        return category.Items
-            .Where(item => item.Contains(searchText, StringComparison.OrdinalIgnoreCase))
-            .ToList();
+        try {
+            var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
+            if (File.Exists(path)) {
+                var state = JsonSerializer.Deserialize<LibraryState>(await File.ReadAllTextAsync(path));
+                if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); }
+            }
+        } catch { }
     }
-
-    private bool IsExpanded(string id) => expandedCategories.Contains(id);
-
-    private void ToggleCategory(string id)
-    {
-        if (!expandedCategories.Add(id))
-            expandedCategories.Remove(id);
+    private sealed record LibraryState(List<string> Saved, List<string> Bookmarks);
+    private string LanguageClass(string value) => language == value ? "language-active" : "";
+    private void OpenBook(Book book) { selectedBook = book; chapterIndex = 0; fontSize = 19; }
+    private void CloseBook() => selectedBook = null;
+    private void ShowSaved() { showSaved = true; selectedBook = null; }
+    private async Task PersistState() {
+        var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
+        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList())));
+    }
+    private async Task ToggleSave(string id) {
+        if (!savedIds.Add(id)) savedIds.Remove(id);
+        await PersistState();
+    }
+    private async Task ToggleBookmark() {
+        if (selectedBook is null) return;
+        var key = $"{selectedBook.Id}:{chapterIndex}";
+        if (!bookmarks.Add(key)) bookmarks.Remove(key);
+        await PersistState();
+    }
+    private async Task ExportBook(Book book) {
+        var lines = new List<string> { book.Title, book.HindiTitle, "", book.Description, book.HindiDescription, "" };
+        foreach (var chapter in book.Chapters) {
+            lines.Add(chapter.Title); lines.Add(chapter.EnglishText); lines.Add("");
+            lines.Add(chapter.HindiTitle); lines.Add(chapter.HindiText); lines.Add("");
+        }
+        var file = Path.Combine(FileSystem.CacheDirectory, $"{book.Id}.txt");
+        await File.WriteAllTextAsync(file, string.Join(Environment.NewLine, lines));
+        await Share.Default.RequestAsync(new ShareFileRequest { Title = $"Diya · {book.Title}", File = new ShareFile(file) });
     }
 }

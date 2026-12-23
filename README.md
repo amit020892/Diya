@@ -1,29 +1,25 @@
 # Diya
 
-Diya is an offline-first devotional library for Android, built with .NET 10, .NET MAUI and Blazor Hybrid.
+Diya is an offline-first devotional reading app for Android, built with .NET 10, .NET MAUI and Blazor Hybrid.
 
-## First milestone: library home screen
+## Current reader milestone
 
-The initial app screen presents five devotional collections:
+- Bilingual Hindi / English reading toggle.
+- Starter library with Bhagavad Gita, Hanuman Chalisa, Ramcharitmanas, Gayatri Mantra and Shiva Purana.
+- Reader view with chapter/section navigation and adjustable text size.
+- Bookmarks per section.
+- Save/remove books for offline access. Saved state and bookmarks are stored in the app's private data directory.
+- Export a book as a UTF-8 text file through Android's native share sheet. The user can choose a compatible destination app (including a file manager/cloud drive) to keep a copy.
+- Search, saved-books view, reader typography and responsive layout.
+- No account or runtime storage permission required.
 
-- **Chalisa** — Hanuman, Shiv, Durga, Ganesh, Krishna, Ram and Shani Chalisa.
-- **Ramayan & Ramcharitmanas** — Valmiki Ramayan, Ramcharitmanas, Sundarkand and the seven Kands.
-- **Religious Books** — Bhagavad Gita, Bhagavatam, Vedas, Upanishads, Mahabharata and selected Puranas.
-- **Aarti & Stotra** — selected Aartis and Stotras.
-- **Mantras** — selected daily chants.
+## Content and rights
 
-The home screen includes expandable category lists and an in-memory search. No account, network connection, database or runtime permission is required to display this first screen.
-
-## Technology
-
-- .NET 10
-- .NET MAUI Blazor Hybrid
-- Android (initial target)
-- Razor components and CSS
+The bundled texts in this milestone are deliberately starter selections and editorial introductions, not complete editions of the listed scriptures. The Bhagavad Gita, Hanuman Chalisa, Ramcharitmanas and other works have multiple editions and translations. Before adding complete texts, Diya must record the source edition, language/translator, public-domain or open licence status, and attribution. Modern copyrighted translations must not be redistributed without permission. Hindi and English explanatory passages in the starter reader are original concise renderings.
 
 ## Build
 
-Install the .NET 10 SDK and the MAUI Android workload:
+Install the .NET 10 SDK and MAUI Android workload:
 
 ```bash
 dotnet workload install maui-android
@@ -31,16 +27,10 @@ dotnet restore src/Diya.Presentation/Diya.Presentation.csproj
 dotnet build src/Diya.Presentation/Diya.Presentation.csproj -f net10.0-android
 ```
 
-Open `src/Diya.Presentation/Diya.Presentation.csproj` in Visual Studio with the .NET MAUI workload installed to run on an Android emulator or device.
+## Workflows
 
-## Planned architecture
+- Android Build: builds and publishes the APK artifact.
+- GitHub Release: separate manually dispatched workflow that packages a selected successful build artifact.
+- Netlify Deploy: separate workflow for the web output.
 
-The first milestone intentionally keeps startup and the first screen small. Subsequent milestones will introduce:
-
-- `Diya.Domain` — categories, books, chapters and verses.
-- `Diya.Application` — library/search use cases and contracts.
-- `Diya.Infrastructure` — bundled JSON content and SQLite persistence.
-- `Diya.Presentation` — MAUI Blazor Hybrid UI and dependency injection.
-- Automated tests and Android build/release workflows.
-
-Content will be added with edition, source and rights/provenance metadata. The initial list is navigation/catalogue data, not a claim that the full text of each work is included.
+These workflows remain separate; a release/deploy must use the artifact from the intended successful build run.
