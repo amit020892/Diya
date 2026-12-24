@@ -139,3 +139,26 @@ button:active{transform:scale(.985)}
 .voice-controls .voice-play{background:#7b3d1e;color:#fff;border-color:#7b3d1e}
 .speech-status{margin:4px 0 12px;color:#8b5b40;font-size:12px;line-height:1.5}
 .category-heading{grid-column:1/-1;margin:12px 2px 2px;color:var(--ink,#442532);font-size:17px;font-weight:750}
+
+/* Refined compact library header and list-only language selector */
+.home-shell.library-home{padding-top:calc(12px + env(safe-area-inset-top))}
+.library-home .welcome{padding:13px 17px;border-radius:17px}
+.library-home .welcome h1{max-width:90%;font-size:clamp(23px,5.8vw,29px);line-height:1.22}
+.library-home .welcome p{max-width:90%;font-size:13px;line-height:1.5}
+.list-tools{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.list-language{display:flex;gap:3px;padding:3px;border:1px solid #eadccc;border-radius:18px;background:#fffaf4}
+.list-language button{border:0;border-radius:14px;padding:5px 10px;background:transparent;color:#80664f;font-size:12px;font-weight:650}
+.list-language button.selected{background:#7b3d1e;color:#fff}
+.section-heading .item-count{margin:0}
+.book-info strong{font-size:15px;line-height:1.45}
+.category-heading{font-size:18px}
+.book-info>small{font-size:11px}
+.startup-overlay{background:#2b0b1c!important;gap:clamp(8px,1.6vh,16px)}
+.startup-diya-wrap{width:min(72vw,62vh,520px);height:auto;aspect-ratio:auto;max-width:calc(100vw - 36px);max-height:62dvh;margin:0;flex:0 1 auto;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.startup-diya{width:100%;height:auto;max-height:62dvh;object-fit:contain;object-position:center;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.startup-diya-glow{inset:20%;border-radius:50%}
+.startup-brand{font-size:clamp(40px,8vw,56px)}
+.startup-message{font-size:clamp(17px,4.2vw,21px);line-height:1.4;font-weight:600}
+.startup-caption{font-size:clamp(14px,3.5vw,17px);line-height:1.5}
+.startup-loader,.startup-dots{display:none!important}
+@media(max-height:650px){.startup-diya-wrap{width:min(54vw,48vh,380px);max-height:54dvh}.startup-diya{max-height:54dvh}}

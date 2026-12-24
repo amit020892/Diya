@@ -31,14 +31,14 @@
     @if (selectedBook is null)
     {
         <section class="welcome">
-            <div class="eyebrow">@(language == "hi" ? "शान्ति का एक छोटा-सा क्षण" : "A LITTLE MOMENT OF PEACE")</div>
-            <h1>@(language == "hi" ? "हर दिन में भक्ति<br />का प्रकाश लाएँ।" : "Bring devotion<br />into every day.")</h1>
-            <p>@(language == "hi" ? "हिन्दी में भक्तिपूर्ण पाठ पढ़ें और अपनी पसंदीदा रचनाएँ सहेजें।" : "Sacred reading in Hindi and English. Save your favourites for peaceful moments, anywhere.")</p>
+            <div class="eyebrow">@(language == "hi" ? "दीया · भक्ति संग्रह" : "DIYA · DEVOTIONAL COLLECTION")</div>
+            <h1>@(language == "hi" ? "भक्ति के पावन पाठ" : "Sacred devotional collection")</h1>
+            <p>@(language == "hi" ? "हनुमान जी और माँ दुर्गा की आरतियाँ, चालीसा और स्तुतियाँ।" : "Explore prayers, chalisas and hymns dedicated to Hanuman Ji and Maa Durga.")</p>
             <div class="welcome-symbol">🪔</div>
         </section>
         <section class="library-section">
-            <div class="section-heading"><div><div class="eyebrow">@(language == "hi" ? "अन्वेषण" : "EXPLORE")</div><h2>@(showSaved ? (language == "hi" ? "ऑफ़लाइन के लिए सहेजे" : "Saved for offline") : (language == "hi" ? "आपका पुस्तकालय" : "Your library"))</h2></div><span class="item-count">@FilteredBooks.Count @(language == "hi" ? "पुस्तकें" : "books")</span></div>
-            <label class="search-box"><span>⌕</span><input aria-label="भक्ति पाठ खोजें" placeholder="@(language == "hi" ? "पुस्तकें, प्रार्थनाएँ खोजें..." : "Search books, prayers, mantras...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
+            <div class="section-heading"><div><div class="eyebrow">@(language == "hi" ? "अन्वेषण" : "EXPLORE")</div><h2>@(showSaved ? (language == "hi" ? "सहेजे गए पाठ" : "Saved collection") : (language == "hi" ? "आपका संग्रह" : "Your collection"))</h2></div><div class="list-tools"><span class="item-count">@FilteredBooks.Count @(language == "hi" ? "पाठ" : "items")</span><div class="list-language"><button class="@(language == "hi" ? "selected" : "")" @onclick='() => SetListLanguage("hi")'>हिन्दी</button><button class="@(language == "en" ? "selected" : "")" @onclick='() => SetListLanguage("en")'>English</button></div></div></div>
+            <label class="search-box"><span>⌕</span><input aria-label="भक्ति पाठ खोजें" placeholder="@(language == "hi" ? "आरती, चालीसा, स्तुति खोजें..." : "Search prayers, chalisas, hymns...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
             
             <div class="book-list-scroll" aria-label="Book list">
             @if (FilteredBooks.Count == 0)
@@ -48,14 +48,14 @@
             else
             {
                 <div class="book-grid">
-                    @foreach (var group in FilteredBooks.GroupBy(book => book.CategoryHindi))
+                    @foreach (var group in FilteredBooks.GroupBy(book => language == "hi" ? book.CategoryHindi : book.Category))
                     {
-                        <h3 class="category-heading">@group.Key</h3>
+                        <h3 class="category-heading">@(language == "hi" ? group.Key : group.Key)</h3>
                         @foreach (var book in group)
                         {
                         <article class="book-card">
                             <button class="book-cover @book.Tone" @onclick="() => OpenBook(book)"><span>@book.Symbol</span><small>दीया संग्रह</small></button>
-                            <div class="book-info"><strong>@book.HindiTitle</strong><small>@book.CategoryHindi</small>
+                            <div class="book-info"><strong>@(language == "hi" ? book.HindiTitle : book.Title)</strong><small>@(language == "hi" ? book.CategoryHindi : book.Category)</small>
                                 <div class="book-actions"><button class="primary-small" @onclick="() => OpenBook(book)">@(language == "hi" ? "पढ़ें" : "Read")</button><button class="icon-small" title="ऑफ़लाइन सहेजें" @onclick="() => ToggleSave(book.Id)">@(savedIds.Contains(book.Id) ? "✓" : "♡")</button><button class="icon-small" title="डाउनलोड या साझा करें" @onclick="() => ExportBook(book)">↓</button></div>
                             </div>
                         </article>
@@ -132,6 +132,7 @@
     private string language = "hi";
     private bool languageChosen = true;
     private Task SetLanguage(string value) => Task.CompletedTask;
+    private void SetListLanguage(string value) => language = value;
     private bool showSaved;
     private int fontSize = 19;
     private int chapterIndex;
