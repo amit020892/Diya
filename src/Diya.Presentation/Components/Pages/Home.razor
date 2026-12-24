@@ -1,12 +1,14 @@
 @page "/"
+@implements IDisposable
 @using System.Text.Json
 @using Microsoft.Maui.ApplicationModel.DataTransfer
 @using Microsoft.Maui.Storage
 @using Microsoft.JSInterop
+@using Microsoft.Maui.Media
 
 @inject IJSRuntime JS
 
-<PageTitle>Diya · Your devotional library</PageTitle>
+<PageTitle>दीया · आपका भक्ति संग्रह</PageTitle>
 
 <main class="home-shell @(selectedBook is null ? "library-home" : "reader-home")">
     @if (!languageChosen)
@@ -36,30 +38,34 @@
         </section>
         <section class="library-section">
             <div class="section-heading"><div><div class="eyebrow">@(language == "hi" ? "अन्वेषण" : "EXPLORE")</div><h2>@(showSaved ? (language == "hi" ? "ऑफ़लाइन के लिए सहेजे" : "Saved for offline") : (language == "hi" ? "आपका पुस्तकालय" : "Your library"))</h2></div><span class="item-count">@FilteredBooks.Count @(language == "hi" ? "पुस्तकें" : "books")</span></div>
-            <label class="search-box"><span>⌕</span><input aria-label="Search books" placeholder="@(language == "hi" ? "पुस्तकें, प्रार्थनाएँ खोजें..." : "Search books, prayers, mantras...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
-            <div class="language-switch"><span>@(language == "hi" ? "ऐप की भाषा" : "App language")</span><div><button class="@LanguageClass("hi")" @onclick='() => SetLanguage("hi")'>हिन्दी</button><button class="@LanguageClass("en")" @onclick='() => SetLanguage("en")'>English</button></div></div>
+            <label class="search-box"><span>⌕</span><input aria-label="भक्ति पाठ खोजें" placeholder="@(language == "hi" ? "पुस्तकें, प्रार्थनाएँ खोजें..." : "Search books, prayers, mantras...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
+            
             <div class="book-list-scroll" aria-label="Book list">
             @if (FilteredBooks.Count == 0)
             {
-                <div class="empty-state"><strong>@(showSaved ? "No saved books yet" : "No matching books")</strong><span>@(showSaved ? "Open a book and choose Save Offline." : "Try another title or category.")</span></div>
+                <div class="empty-state"><strong>@(showSaved ? "अभी कोई पाठ सहेजा नहीं गया" : "कोई पाठ नहीं मिला")</strong><span>@(showSaved ? "पाठ खोलें और ऑफ़लाइन सहेजें चुनें।" : "कृपया कोई दूसरा शब्द खोजें।")</span></div>
             }
             else
             {
                 <div class="book-grid">
-                    @foreach (var book in FilteredBooks)
+                    @foreach (var group in FilteredBooks.GroupBy(book => book.CategoryHindi))
                     {
+                        <h3 class="category-heading">@group.Key</h3>
+                        @foreach (var book in group)
+                        {
                         <article class="book-card">
-                            <button class="book-cover @book.Tone" @onclick="() => OpenBook(book)"><span>@book.Symbol</span><small>DIYA LIBRARY</small></button>
+                            <button class="book-cover @book.Tone" @onclick="() => OpenBook(book)"><span>@book.Symbol</span><small>दीया संग्रह</small></button>
                             <div class="book-info"><strong>@book.HindiTitle</strong><small>@book.CategoryHindi</small>
-                                <div class="book-actions"><button class="primary-small" @onclick="() => OpenBook(book)">@(language == "hi" ? "पढ़ें" : "Read")</button><button class="icon-small" title="Save offline" @onclick="() => ToggleSave(book.Id)">@(savedIds.Contains(book.Id) ? "✓" : "♡")</button><button class="icon-small" title="Download / share" @onclick="() => ExportBook(book)">↓</button></div>
+                                <div class="book-actions"><button class="primary-small" @onclick="() => OpenBook(book)">@(language == "hi" ? "पढ़ें" : "Read")</button><button class="icon-small" title="ऑफ़लाइन सहेजें" @onclick="() => ToggleSave(book.Id)">@(savedIds.Contains(book.Id) ? "✓" : "♡")</button><button class="icon-small" title="डाउनलोड या साझा करें" @onclick="() => ExportBook(book)">↓</button></div>
                             </div>
                         </article>
+                        }
                     }
                 </div>
             }
             </div>
         </section>
-        <nav class="bottom-nav"><button class="@(!showSaved ? "active" : "")" @onclick="() => showSaved = false">⌂<span>Home</span></button><button class="@(showSaved ? "active" : "")" @onclick="ShowSaved">▤<span>Saved</span></button></nav>
+        <nav class="bottom-nav"><button class="@(!showSaved ? "active" : "")" @onclick="() => showSaved = false">⌂<span>मुख्य पृष्ठ</span></button><button class="@(showSaved ? "active" : "")" @onclick="ShowSaved">▤<span>सहेजे गए</span></button></nav>
     }
     else
     {
@@ -72,6 +78,14 @@
                 <button @onclick="() => fontSize = Math.Max(15, fontSize - 1)">A−</button><span>@fontSize px</span><button @onclick="() => fontSize = Math.Min(28, fontSize + 1)">A+</button>
                 <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? (language == "hi" ? "★ बुकमार्क किया" : "★ Bookmarked") : (language == "hi" ? "☆ बुकमार्क" : "☆ Bookmark"))</button>
             </div>
+            <div class="voice-controls">
+                <button class="voice-play" @onclick="StartReading">▶ सुनें</button>
+                <button class="voice-stop" @onclick="StopReading">■ रोकें</button>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(speechStatus))
+            {
+                <p class="speech-status" role="status">@speechStatus</p>
+            }
             @if (!string.IsNullOrWhiteSpace(selectedBook.YoutubeUrl))
             {
                 <button class="youtube-button" @onclick="() => OpenYoutube(selectedBook.YoutubeUrl)">▶ @(language == "hi" ? "YouTube पर पाठ सुनें" : "Watch recitation on YouTube")</button>
@@ -80,7 +94,7 @@
                 @for (var i = 0; i < selectedBook.Chapters.Count; i++)
                 {
                     var index = i;
-                    <button class="@(chapterIndex == index ? "selected" : "")" @onclick="() => chapterIndex = index">@selectedBook.Chapters[index].HindiTitle</button>
+                    <button class="@(chapterIndex == index ? "selected" : "")" @onclick="() => SelectChapter(index)">@selectedBook.Chapters[index].HindiTitle</button>
                 }
             </div>
             <h2>@selectedBook.Chapters[chapterIndex].HindiTitle</h2>
@@ -116,7 +130,7 @@
 
     private string searchText = "";
     private string language = "hi";
-    private bool languageChosen;
+    private bool languageChosen = true;
     private bool showSaved;
     private int fontSize = 19;
     private int chapterIndex;
@@ -137,13 +151,13 @@
             var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
             if (File.Exists(path)) {
                 var state = JsonSerializer.Deserialize<LibraryState>(await File.ReadAllTextAsync(path));
-                if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); language = state.Language == "en" ? "en" : "hi"; languageChosen = true; }
+                if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); language = "hi"; languageChosen = true; }
             }
         } catch { }
         try {
             await using var content = await FileSystem.OpenAppPackageFileAsync("hanuman-content.json");
             var additions = await JsonSerializer.DeserializeAsync<List<Book>>(content);
-            if (additions is not null) Books.AddRange(additions);
+            if (additions is not null) { foreach (var item in additions) if (!Books.Any(existing => existing.Id == item.Id)) Books.Add(item); }
         } catch { }
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -153,14 +167,30 @@
     }
 
     private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi");
-    private string LanguageClass(string value) => language == value ? "language-active" : "";
-    private async Task SetLanguage(string value) { language = value; languageChosen = true; await PersistState(); }
-    private void OpenBook(Book book) { selectedBook = book; chapterIndex = 0; fontSize = 19; }
-    private void CloseBook() => selectedBook = null;
+    
+    private void OpenBook(Book book) { DiyaSpeech.Stop(); selectedBook = book; chapterIndex = 0; fontSize = 19; }
+    private void SelectChapter(int index) { DiyaSpeech.Stop(); chapterIndex = index; }
+    private void CloseBook() { DiyaSpeech.Stop(); selectedBook = null; }
+    private string speechStatus = "";
+    private async Task StartReading() {
+        if (selectedBook is null) return;
+        try {
+            var locales = await TextToSpeech.Default.GetLocalesAsync();
+            var hindi = locales.FirstOrDefault(locale => locale.Language.StartsWith("hi", StringComparison.OrdinalIgnoreCase));
+            if (hindi is null) { speechStatus = "इस डिवाइस पर हिंदी आवाज़ उपलब्ध नहीं है। Android की टेक्स्ट-टू-स्पीच सेटिंग में हिंदी आवाज़ जोड़ें।"; return; }
+            speechStatus = "पाठ सुनाया जा रहा है…";
+            StateHasChanged();
+            await DiyaSpeech.SpeakAsync(selectedBook.Chapters[chapterIndex].HindiText, hindi);
+            speechStatus = "";
+        } catch (OperationCanceledException) { speechStatus = "पाठ रोक दिया गया।"; }
+          catch { speechStatus = "आवाज़ शुरू नहीं हो सकी। Android की टेक्स्ट-टू-स्पीच सेटिंग जाँचें।"; }
+    }
+    private void StopReading() { DiyaSpeech.Stop(); speechStatus = "पाठ रोक दिया गया।"; }
+    public void Dispose() { DiyaSpeech.Stop(); }
     private void ShowSaved() { showSaved = true; selectedBook = null; }
     private async Task PersistState() {
         var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
-        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), language)));
+        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi")));
     }
     private async Task ToggleSave(string id) {
         if (!savedIds.Add(id)) savedIds.Remove(id);

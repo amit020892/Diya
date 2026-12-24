@@ -133,3 +133,9 @@ button:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+.voice-controls{display:flex;gap:10px;margin:0 0 8px}
+.voice-controls button{flex:1;min-height:42px;border:1px solid #ead4c5;border-radius:12px;background:#fff7ed;color:#743a27;font-weight:700}
+.voice-controls .voice-play{background:#7b3d1e;color:#fff;border-color:#7b3d1e}
+.speech-status{margin:4px 0 12px;color:#8b5b40;font-size:12px;line-height:1.5}
+.category-heading{grid-column:1/-1;margin:12px 2px 2px;color:var(--ink,#442532);font-size:17px;font-weight:750}

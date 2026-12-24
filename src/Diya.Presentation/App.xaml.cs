@@ -9,6 +9,9 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
-        return new Window(new MainPage());
+        var window = new Window(new MainPage());
+        window.Stopped += (_, _) => DiyaSpeech.Stop();
+        window.Deactivated += (_, _) => DiyaSpeech.Stop();
+        return window;
     }
 }

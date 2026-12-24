@@ -4,19 +4,25 @@ Diya is an offline-first devotional reading app for Android, built with .NET 10,
 
 ## Current reader milestone
 
-- Deity-based devotional catalogue. Current category: **हनुमान जी**.
-- Complete Hindi devotional texts: हनुमान चालीसा, सुन्दरकाण्ड, बजरंग बाण और संकटमोचन हनुमान अष्टक.
+- देवता-आधारित भक्ति संग्रह: **हनुमान जी** और **माँ दुर्गा**।
+- हिंदी में सम्पूर्ण पाठ: हनुमान चालीसा, सुन्दरकाण्ड, बजरंग बाण, संकटमोचन हनुमान अष्टक, दुर्गा चालीसा और जय अम्बे गौरी आरती।
 - Full Ramayana, Bhagavad Gita, Puranas and other large scriptures are intentionally excluded.
 - Reader view with section navigation and adjustable text size.
 - Bookmarks per section.
 - Save/remove books for offline access. Saved state and bookmarks are stored in the app's private data directory.
 - Export a devotional text as a Hindi UTF-8 text file through Android's native share sheet.
 - Search, saved-books view, reader typography and responsive layout.
-- No account or runtime storage permission required.
+- हिंदी UI और पाठ; कोई खाता या रनटाइम स्टोरेज अनुमति आवश्यक नहीं।
+- उपयोगकर्ता के अनुरोध पर Android के उपलब्ध हिंदी टेक्स्ट-टू-स्पीच इंजन से पाठ सुनने और रोकने की सुविधा। आवाज़ की उपलब्धता/ऑफ़लाइन स्थिति डिवाइस की सेटिंग पर निर्भर है।
+- ऐप में कोई रिमोट ऑडियो/कंटेंट डाउनलोड नहीं होता; इंटरनेट अनुमति हटाई गई है। YouTube लिंक बाहरी ऐप में खुलता है।
 
 ## Content and rights
 
 The Sundarkand text is sourced from the [WirelessAlien Ramcharitmanas dataset](https://github.com/WirelessAlien/Ramcharitmanas), distributed under the Unlicense; its README acknowledges the IIT Kanpur Ramcharitmanas source. The Bajrang Baan and Sankat Mochan Hanuman Ashtak are traditional devotional compositions presented in commonly recited Hindi forms; textual variants exist across traditions. The existing Hanuman Chalisa follows a commonly recited Devanagari recension. Diya displays and exports Hindi devotional text only.
+
+## YouTube launch pack
+
+प्रचार सामग्री launch-pack/ में उपलब्ध है। मुख्य निर्देशिका: launch-pack/README.md।
 
 ## Build
 

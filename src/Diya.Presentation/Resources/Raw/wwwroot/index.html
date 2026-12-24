@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
     <meta name="theme-color" content="#2b0b1c" />
-    <title>Diya</title>
+    <title>दीया</title>
     <base href="/" />
     <link rel="stylesheet" href="css/app.css" />
     <script>
@@ -14,9 +14,9 @@
             let carouselTimer = null;
             let closeTimer = null;
             const slides = [
-                ["A little moment of peace", "Preparing your devotional library…"],
-                ["Read. Reflect. Reconnect.", "Sacred words in Hindi and English"],
-                ["Carry devotion with you", "Your saved books are available offline"]
+                ["शांति का एक छोटा-सा क्षण", "आपका भक्ति संग्रह तैयार हो रहा है…"],
+                ["पढ़ें। मनन करें। जुड़ें।", "सम्पूर्ण हिंदी भक्ति पाठ"],
+                ["भक्ति सदा आपके साथ", "आपके सहेजे पाठ ऑफ़लाइन उपलब्ध हैं"]
             ];
             let currentSlide = 0;
             function renderSlide() {
@@ -66,12 +66,12 @@
     <script src="_framework/blazor.webview.js" autostart="false"></script>
 </head>
 <body>
-    <div id="startup-overlay" class="startup-overlay" role="status" aria-label="Opening Diya">
+    <div id="startup-overlay" class="startup-overlay" role="status" aria-label="दीया खुल रहा है">
         <div class="startup-diya-wrap"><img class="startup-diya" src="images/diya-flame.gif" alt="Animated diya" /><span class="startup-diya-glow"></span></div>
         <div class="startup-brand">Diya</div>
-        <div id="startup-message" class="startup-message">A little moment of peace</div>
+        <div id="startup-message" class="startup-message">शांति का एक छोटा-सा क्षण</div>
         <div class="startup-loader" aria-hidden="true"><span></span><span></span><span></span></div>
-        <div id="startup-caption" class="startup-caption">Preparing your devotional library…</div><div class="startup-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div id="startup-caption" class="startup-caption">आपका भक्ति संग्रह तैयार हो रहा है…</div><div class="startup-dots" aria-hidden="true"><i></i><i></i><i></i></div>
     </div>
     <div id="app"></div>
 </body>
