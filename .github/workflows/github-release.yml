@@ -26,7 +26,7 @@ jobs:
         with:
           script: |
             const releases = await github.rest.repos.listReleases({ owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
-            const stable = releases.data.filter(r => !r.draft && !r.prerelease).map(r => r.tag_name.replace(/^v/, '')).filter(v => /^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(v));
+            const stable = releases.data.filter(r => !r.draft && !r.prerelease).map(r => r.tag_name.replace(/^v/, '')).filter(v => /^[0-9]+\.[0-9]+\.[0-9]+$/.test(v));
             stable.sort((a,b) => {
               const x=a.split('.').map(Number), y=b.split('.').map(Number);
               for (let i=0;i<3;i++) if (x[i]!==y[i]) return x[i]-y[i];
@@ -54,7 +54,9 @@ jobs:
           test -s release-assets/publish/diya.apk
           test -s release-assets/publish/diya.apk.sha256
           test -s release-assets/publish/version.txt
-          ACTUAL_VERSION="$(tr -d '\\r\\n' < release-assets/publish/version.txt)"
+          ACTUAL_VERSION="$(tr -d '\r\n' < release-assets/publish/version.txt)"
+          echo "Expected version: $EXPECTED_VERSION"
+          echo "Artifact version: $ACTUAL_VERSION"
           if [[ "$ACTUAL_VERSION" != "$EXPECTED_VERSION" ]]; then
             echo "Artifact version $ACTUAL_VERSION does not match next release version $EXPECTED_VERSION."
             echo "Run a fresh Android build after the previous release, then retry with that build run ID."
