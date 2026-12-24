@@ -8,7 +8,31 @@
 <PageTitle>दीया · आपका भक्ति संग्रह</PageTitle>
 
 <main class="home-shell @(selectedBook is null ? "library-home" : "reader-home")">
-    @if (!languageChosen)
+    @if (isLoading)
+    {
+        <section class="library-loading" role="status" aria-live="polite">
+            <div class="loading-aura"></div>
+            <div class="loading-diya">
+                <span class="loading-halo"></span>
+                <span class="loading-flame">✦</span>
+                <span class="loading-bowl">🪔</span>
+            </div>
+            <div class="loading-brand">DIYA</div>
+            <div class="loading-mantra">@(language == "hi" ? "शुभारम्भ · शुभ चिंतन · शुभ पाठ" : "A MOMENT OF PEACE · A WORLD OF DEVOTION")</div>
+            <h1>@(language == "hi" ? "भक्ति का दीप प्रज्वलित हो रहा है" : "Lighting the lamp of devotion")</h1>
+            <p>@(language == "hi" ? "आपके लिए पावन पाठ संजोए जा रहे हैं…" : "Preparing your sacred reading collection…")</p>
+            <div class="loading-progress"><span></span></div>
+            <div class="loading-collections">
+                <span>🙏 @(language == "hi" ? "चालीसा" : "Chalisa")</span>
+                <i></i>
+                <span>🌺 @(language == "hi" ? "आरती" : "Aarti")</span>
+                <i></i>
+                <span>🕉️ @(language == "hi" ? "स्तुति" : "Hymns")</span>
+            </div>
+            <div class="loading-footnote">@(language == "hi" ? "कृपया एक क्षण प्रतीक्षा करें" : "Please take a peaceful moment")</div>
+        </section>
+    }
+    else if (!languageChosen)
     {
         <section class="language-onboarding">
             <div class="welcome-symbol">🪔</div><div class="eyebrow">WELCOME TO DIYA</div>
@@ -125,6 +149,7 @@
         [new("Introduction", "परिचय", "The Shiva Purana celebrates Shiva as the supreme reality and explores devotion, creation, sacred places and the meaning of spiritual practice. Its stories invite reflection on compassion, simplicity and inner freedom.", "शिव पुराण भगवान शिव की महिमा, सृष्टि, तीर्थों और साधना के अर्थ का वर्णन करता है। इसकी कथाएँ करुणा, सरलता और आन्तरिक मुक्ति पर मनन करने की प्रेरणा देती हैं।")])
     ];
 
+    private bool isLoading = true;
     private string searchText = "";
     private string language = "hi";
     private bool languageChosen = true;
@@ -145,6 +170,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        isLoading = true;
         Books.RemoveAll(book => book.Id != "hanuman-chalisa");
         try {
             var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
@@ -152,9 +178,13 @@
                 var state = JsonSerializer.Deserialize<LibraryState>(await File.ReadAllTextAsync(path));
                 if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); language = "hi"; languageChosen = true; }
             }
-        } catch { }
-        await LoadBooksAsync("hanuman-content.json");
-        await LoadBooksAsync("durga-content.json");
+            await LoadBooksAsync("hanuman-content.json");
+            await LoadBooksAsync("durga-content.json");
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi");
     
