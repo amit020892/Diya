@@ -11,25 +11,30 @@
     @if (isLoading)
     {
         <section class="library-loading" role="status" aria-live="polite">
-            <div class="loading-aura"></div>
-            <div class="loading-diya">
-                <span class="loading-halo"></span>
-                <span class="loading-flame">✦</span>
-                <span class="loading-bowl">🪔</span>
+            <div class="loader-carousel">
+                <article class="loader-slide loader-slide-one">
+                    <span class="loader-symbol">🙏</span>
+                    <div class="loader-kicker">DIYA · भक्ति संग्रह</div>
+                    <h1>श्री हनुमते नमः</h1>
+                    <p>बल, बुद्धि और भक्ति का पावन स्मरण</p>
+                </article>
+                <article class="loader-slide loader-slide-two">
+                    <span class="loader-symbol">🌸</span>
+                    <div class="loader-kicker">DIYA · शक्ति स्वरूपा</div>
+                    <h1>जय माता दी</h1>
+                    <p>श्रद्धा, शक्ति और करुणा का अनुभव</p>
+                </article>
+                <article class="loader-slide loader-slide-three">
+                    <span class="loader-symbol">ॐ</span>
+                    <div class="loader-kicker">DIYA · एक शांत क्षण</div>
+                    <h1>ॐ शान्तिः शान्तिः शान्तिः</h1>
+                    <p>मन को शांत करें, भक्ति से जुड़ें</p>
+                </article>
             </div>
-            <div class="loading-brand">DIYA</div>
-            <div class="loading-mantra">@(language == "hi" ? "शुभारम्भ · शुभ चिंतन · शुभ पाठ" : "A MOMENT OF PEACE · A WORLD OF DEVOTION")</div>
-            <h1>@(language == "hi" ? "भक्ति का दीप प्रज्वलित हो रहा है" : "Lighting the lamp of devotion")</h1>
-            <p>@(language == "hi" ? "आपके लिए पावन पाठ संजोए जा रहे हैं…" : "Preparing your sacred reading collection…")</p>
-            <div class="loading-progress"><span></span></div>
-            <div class="loading-collections">
-                <span>🙏 @(language == "hi" ? "चालीसा" : "Chalisa")</span>
-                <i></i>
-                <span>🌺 @(language == "hi" ? "आरती" : "Aarti")</span>
-                <i></i>
-                <span>🕉️ @(language == "hi" ? "स्तुति" : "Hymns")</span>
+            <div class="loader-bottom">
+                <div class="loader-dots"><i></i><i></i><i></i></div>
+                <p>@(language == "hi" ? "आपका भक्ति संग्रह तैयार हो रहा है…" : "Preparing your devotional collection…")</p>
             </div>
-            <div class="loading-footnote">@(language == "hi" ? "कृपया एक क्षण प्रतीक्षा करें" : "Please take a peaceful moment")</div>
         </section>
     }
     else if (!languageChosen)
