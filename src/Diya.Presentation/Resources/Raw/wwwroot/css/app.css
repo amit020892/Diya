@@ -162,3 +162,47 @@ button:active{transform:scale(.985)}
 .startup-caption{font-size:clamp(14px,3.5vw,17px);line-height:1.5}
 .startup-loader,.startup-dots{display:none!important}
 @media(max-height:650px){.startup-diya-wrap{width:min(54vw,48vh,380px);max-height:54dvh}.startup-diya{max-height:54dvh}}
+
+
+/* Transparent diya loader: artwork only, no image tile or decorative square. */
+.startup-overlay{
+  background:#2b0b1c!important;
+}
+.startup-diya-wrap{
+  display:flex!important;
+  align-items:center;
+  justify-content:center;
+  width:min(58vw,230px)!important;
+  height:auto!important;
+  max-width:calc(100vw - 40px);
+  max-height:36dvh!important;
+  aspect-ratio:auto!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:visible;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+.startup-diya{
+  display:block;
+  width:100%!important;
+  height:auto!important;
+  max-height:36dvh!important;
+  object-fit:contain;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:drop-shadow(0 8px 18px #ffb12a30);
+  animation:diya-float 2.4s ease-in-out infinite;
+}
+.startup-diya-glow{display:none!important}
+.startup-brand{margin-top:2px}
+.startup-message{font-size:clamp(17px,4.2vw,21px);font-weight:600}
+.startup-caption{font-size:clamp(14px,3.5vw,17px)}
+.startup-loader,.startup-dots{display:none!important}
+@media(max-height:650px){
+  .startup-diya-wrap,.startup-diya{max-height:30dvh!important}
+}
