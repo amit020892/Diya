@@ -37,7 +37,7 @@ dotnet build src/Diya.Presentation/Diya.Presentation.csproj -f net10.0-android
 ## Workflows
 
 - Android Build: builds and publishes the APK artifact.
-- GitHub Release: separate manually dispatched workflow that packages a selected successful build artifact.
+- GitHub Release: separate manually dispatched workflow. Enter a semantic version (for example `1.0.1`) and the successful Android build run ID. The release is published as `Diya v1.0.1` with tag `v1.0.1`, APK + SHA-256 checksum, and GitHub-generated release notes describing changes since the previous release.
 - Netlify Deploy: separate workflow for the web output.
 
 These workflows remain separate; a release/deploy must use the artifact from the intended successful build run.
