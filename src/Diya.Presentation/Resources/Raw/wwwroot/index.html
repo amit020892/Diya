@@ -7,71 +7,9 @@
     <title>दीया</title>
     <base href="/" />
     <link rel="stylesheet" href="css/app.css" />
-    <script>
-        window.diyaStartup = (function () {
-            let appReady = false;
-            let minimumTimePassed = false;
-            let carouselTimer = null;
-            let closeTimer = null;
-            const slides = [
-                ["शांति का एक छोटा-सा क्षण", "आपका भक्ति संग्रह तैयार हो रहा है…"],
-                ["पढ़ें। मनन करें। जुड़ें।", "सम्पूर्ण हिंदी भक्ति पाठ"],
-                ["भक्ति सदा आपके साथ", "आपके सहेजे पाठ ऑफ़लाइन उपलब्ध हैं"]
-            ];
-            let currentSlide = 0;
-            function renderSlide() {
-                const title = document.getElementById("startup-message");
-                const caption = document.getElementById("startup-caption");
-                const overlay = document.getElementById("startup-overlay");
-                if (!title || !caption || !overlay || overlay.dataset.closing === "true") {
-                    stopCarousel();
-                    return;
-                }
-                currentSlide = (currentSlide + 1) % slides.length;
-                title.textContent = slides[currentSlide][0];
-                caption.textContent = slides[currentSlide][1];
-            }
-            function stopCarousel() {
-                if (carouselTimer !== null) {
-                    window.clearInterval(carouselTimer);
-                    carouselTimer = null;
-                }
-            }
-            function tryHide() {
-                if (!appReady || !minimumTimePassed) return;
-                const overlay = document.getElementById("startup-overlay");
-                if (!overlay || overlay.dataset.closing === "true") return;
-                overlay.dataset.closing = "true";
-                stopCarousel();
-                overlay.classList.add("startup-hidden");
-                closeTimer = window.setTimeout(function () {
-                    const current = document.getElementById("startup-overlay");
-                    if (current) current.remove();
-                    closeTimer = null;
-                }, 480);
-            }
-            carouselTimer = window.setInterval(renderSlide, 4200);
-            window.setTimeout(function () {
-                minimumTimePassed = true;
-                tryHide();
-            }, 5000);
-            return {
-                ready: function () {
-                    appReady = true;
-                    tryHide();
-                }
-            };
-        })();
-    </script>
-    <script src="_framework/blazor.webview.js" autostart="false"></script>
+<script src="_framework/blazor.webview.js" autostart="false"></script>
 </head>
 <body>
-    <div id="startup-overlay" class="startup-overlay" role="status" aria-label="दीया खुल रहा है">
-        <div class="startup-diya-wrap"><img class="startup-diya" src="images/diya-flame.gif" alt="Animated diya" /></div>
-        <div class="startup-brand">Diya</div>
-        <div id="startup-message" class="startup-message">शांति का एक छोटा-सा क्षण</div>
-        <div id="startup-caption" class="startup-caption">आपका भक्ति संग्रह तैयार हो रहा है…</div>
-    </div>
     <div id="app"></div>
 </body>
 </html>

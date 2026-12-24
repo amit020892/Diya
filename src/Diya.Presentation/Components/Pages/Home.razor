@@ -3,10 +3,7 @@
 @using System.Text.Json
 @using Microsoft.Maui.ApplicationModel.DataTransfer
 @using Microsoft.Maui.Storage
-@using Microsoft.JSInterop
 @using Microsoft.Maui.Media
-
-@inject IJSRuntime JS
 
 <PageTitle>दीया · आपका भक्ति संग्रह</PageTitle>
 
@@ -159,13 +156,7 @@
         await LoadBooksAsync("hanuman-content.json");
         await LoadBooksAsync("durga-content.json");
     }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-            await JS.InvokeVoidAsync("diyaStartup.ready");
-    }
-
-    private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi");
+private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi");
     
     private void OpenBook(Book book) { DiyaSpeech.Stop(); selectedBook = book; chapterIndex = 0; fontSize = 19; }
     private void SelectChapter(int index) { DiyaSpeech.Stop(); chapterIndex = index; }
