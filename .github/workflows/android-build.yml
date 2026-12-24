@@ -33,8 +33,12 @@ jobs:
         with:
           script: |
             const releases = await github.rest.repos.listReleases({ owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
-            const stable = releases.data.filter(r => !r.draft && !r.prerelease).map(r => r.tag_name.replace(/^v/, '')).filter(v => /^\\d+\\.\\d+\\.\\d+$/.test(v));
-            stable.sort((a,b) => a.split('.').map(Number).reduce((n,x,i) => n || (Number(x)-Number(b.split('.')[i])),0));
+            const stable = releases.data.filter(r => !r.draft && !r.prerelease).map(r => r.tag_name.replace(/^v/, '')).filter(v => /^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(v));
+            stable.sort((a,b) => {
+              const x=a.split('.').map(Number), y=b.split('.').map(Number);
+              for (let i=0;i<3;i++) if (x[i]!==y[i]) return x[i]-y[i];
+              return 0;
+            });
             const latest = stable.length ? stable[stable.length - 1].split('.').map(Number) : [1,0,0];
             const version = \`${latest[0]}.${latest[1]}.${latest[2] + 1}\`;
             const code = latest[0] * 1000000 + latest[1] * 1000 + latest[2] + 1;
