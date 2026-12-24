@@ -11,6 +11,8 @@
         window.diyaStartup = (function () {
             let appReady = false;
             let minimumTimePassed = false;
+            let carouselTimer = null;
+            let closeTimer = null;
             const slides = [
                 ["A little moment of peace", "Preparing your devotional library…"],
                 ["Read. Reflect. Reconnect.", "Sacred words in Hindi and English"],
@@ -20,26 +22,45 @@
             function renderSlide() {
                 const title = document.getElementById("startup-message");
                 const caption = document.getElementById("startup-caption");
-                if (!title || !caption) return;
-                title.classList.add("startup-copy-changing");
-                window.setTimeout(function () {
-                    title.textContent = slides[currentSlide][0];
-                    caption.textContent = slides[currentSlide][1];
-                    title.classList.remove("startup-copy-changing");
-                }, 180);
+                const overlay = document.getElementById("startup-overlay");
+                if (!title || !caption || !overlay || overlay.dataset.closing === "true") {
+                    stopCarousel();
+                    return;
+                }
                 currentSlide = (currentSlide + 1) % slides.length;
+                title.textContent = slides[currentSlide][0];
+                caption.textContent = slides[currentSlide][1];
+            }
+            function stopCarousel() {
+                if (carouselTimer !== null) {
+                    window.clearInterval(carouselTimer);
+                    carouselTimer = null;
+                }
             }
             function tryHide() {
                 if (!appReady || !minimumTimePassed) return;
                 const overlay = document.getElementById("startup-overlay");
                 if (!overlay || overlay.dataset.closing === "true") return;
                 overlay.dataset.closing = "true";
+                stopCarousel();
                 overlay.classList.add("startup-hidden");
-                window.setTimeout(function () { overlay.remove(); }, 550);
+                closeTimer = window.setTimeout(function () {
+                    const current = document.getElementById("startup-overlay");
+                    if (current) current.remove();
+                    closeTimer = null;
+                }, 480);
             }
-            window.setInterval(renderSlide, 4200);
-            window.setTimeout(function () { minimumTimePassed = true; tryHide(); }, 8000);
-            return { ready: function () { appReady = true; tryHide(); } };
+            carouselTimer = window.setInterval(renderSlide, 4200);
+            window.setTimeout(function () {
+                minimumTimePassed = true;
+                tryHide();
+            }, 5000);
+            return {
+                ready: function () {
+                    appReady = true;
+                    tryHide();
+                }
+            };
         })();
     </script>
     <script src="_framework/blazor.webview.js" autostart="false"></script>
