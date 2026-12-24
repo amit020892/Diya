@@ -27,8 +27,22 @@ jobs:
         run: dotnet workload install maui-android
       - name: Restore
         run: dotnet restore src/Diya.Presentation/Diya.Presentation.csproj
+      - name: Calculate next release version
+        id: app-version
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const releases = await github.rest.repos.listReleases({ owner: context.repo.owner, repo: context.repo.repo, per_page: 100 });
+            const stable = releases.data.filter(r => !r.draft && !r.prerelease).map(r => r.tag_name.replace(/^v/, '')).filter(v => /^\\d+\\.\\d+\\.\\d+$/.test(v));
+            stable.sort((a,b) => a.split('.').map(Number).reduce((n,x,i) => n || (Number(x)-Number(b.split('.')[i])),0));
+            const latest = stable.length ? stable[stable.length - 1].split('.').map(Number) : [1,0,0];
+            const version = \`${latest[0]}.${latest[1]}.${latest[2] + 1}\`;
+            const code = latest[0] * 1000000 + latest[1] * 1000 + latest[2] + 1;
+            core.setOutput('version', version);
+            core.setOutput('code', String(code));
+            core.info(\`Next Diya version: v${version} (Android version code ${code})\`);
       - name: Publish Android APK
-        run: dotnet publish src/Diya.Presentation/Diya.Presentation.csproj -f net10.0-android -c Release --no-restore -p:AndroidPackageFormat=apk
+        run: dotnet publish src/Diya.Presentation/Diya.Presentation.csproj -f net10.0-android -c Release --no-restore -p:AndroidPackageFormat=apk -p:ApplicationDisplayVersion=${{ steps.app-version.outputs.version }} -p:ApplicationVersion=${{ steps.app-version.outputs.code }}
       - name: Prepare APK and Netlify site
         shell: pwsh
         run: |
@@ -37,6 +51,7 @@ jobs:
           if (-not $apk) { throw "No APK was produced." }
           New-Item -ItemType Directory -Force -Path publish, netlify-site | Out-Null
           Copy-Item $apk.FullName publish/diya.apk -Force
+          "${{ steps.app-version.outputs.version }}" | Set-Content publish/version.txt
           Copy-Item $apk.FullName netlify-site/diya.apk -Force
           $hash = (Get-FileHash publish/diya.apk -Algorithm SHA256).Hash.ToLower()
           "$hash  diya.apk" | Set-Content publish/diya.apk.sha256
@@ -51,6 +66,7 @@ jobs:
           path: |
             publish/diya.apk
             publish/diya.apk.sha256
+            publish/version.txt
             netlify-site/index.html
             netlify-site/diya.apk
             netlify-site/diya.apk.sha256
