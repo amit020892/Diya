@@ -176,6 +176,8 @@
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
+        var loadingStartedAt = DateTime.UtcNow;
+        var minimumLoaderDuration = TimeSpan.FromSeconds(6);
         Books.RemoveAll(book => book.Id != "hanuman-chalisa");
         try {
             var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
@@ -188,6 +190,11 @@
         }
         finally
         {
+            // Keep the devotional carousel visible long enough to be noticed,
+            // even when the local catalogue loads almost instantly.
+            var remaining = minimumLoaderDuration - (DateTime.UtcNow - loadingStartedAt);
+            if (remaining > TimeSpan.Zero)
+                await Task.Delay(remaining);
             isLoading = false;
         }
     }
