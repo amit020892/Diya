@@ -4,18 +4,19 @@ Diya is an offline-first devotional reading app for Android, built with .NET 10,
 
 ## Current reader milestone
 
-- Bilingual Hindi / English reading toggle.
-- Starter library with Bhagavad Gita, Hanuman Chalisa, Ramcharitmanas, Gayatri Mantra and Shiva Purana.
-- Reader view with chapter/section navigation and adjustable text size.
+- Deity-based devotional catalogue. Current category: **हनुमान जी**.
+- Complete Hindi devotional texts: हनुमान चालीसा, सुन्दरकाण्ड, बजरंग बाण और संकटमोचन हनुमान अष्टक.
+- Full Ramayana, Bhagavad Gita, Puranas and other large scriptures are intentionally excluded.
+- Reader view with section navigation and adjustable text size.
 - Bookmarks per section.
 - Save/remove books for offline access. Saved state and bookmarks are stored in the app's private data directory.
-- Export a book as a UTF-8 text file through Android's native share sheet. The user can choose a compatible destination app (including a file manager/cloud drive) to keep a copy.
+- Export a devotional text as a Hindi UTF-8 text file through Android's native share sheet.
 - Search, saved-books view, reader typography and responsive layout.
 - No account or runtime storage permission required.
 
 ## Content and rights
 
-The bundled texts in this milestone are deliberately starter selections and editorial introductions, not complete editions of the listed scriptures. The Bhagavad Gita, Hanuman Chalisa, Ramcharitmanas and other works have multiple editions and translations. Before adding complete texts, Diya must record the source edition, language/translator, public-domain or open licence status, and attribution. Modern copyrighted translations must not be redistributed without permission. Hindi and English explanatory passages in the starter reader are original concise renderings.
+The Sundarkand text is sourced from the [WirelessAlien Ramcharitmanas dataset](https://github.com/WirelessAlien/Ramcharitmanas), distributed under the Unlicense; its README acknowledges the IIT Kanpur Ramcharitmanas source. The Bajrang Baan and Sankat Mochan Hanuman Ashtak are traditional devotional compositions presented in commonly recited Hindi forms; textual variants exist across traditions. The existing Hanuman Chalisa follows a commonly recited Devanagari recension. Diya displays and exports Hindi devotional text only.
 
 ## Build
 
