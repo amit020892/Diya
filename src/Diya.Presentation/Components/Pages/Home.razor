@@ -154,11 +154,8 @@
                 if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); language = "hi"; languageChosen = true; }
             }
         } catch { }
-        try {
-            await using var content = await FileSystem.OpenAppPackageFileAsync("hanuman-content.json");
-            var additions = await JsonSerializer.DeserializeAsync<List<Book>>(content);
-            if (additions is not null) { foreach (var item in additions) if (!Books.Any(existing => existing.Id == item.Id)) Books.Add(item); }
-        } catch { }
+        await LoadBooksAsync("hanuman-content.json");
+        await LoadBooksAsync("durga-content.json");
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -187,7 +184,19 @@
     }
     private void StopReading() { DiyaSpeech.Stop(); speechStatus = "पाठ रोक दिया गया।"; }
     public void Dispose() { DiyaSpeech.Stop(); }
-    private void ShowSaved() { showSaved = true; selectedBook = null; }
+    private async Task LoadBooksAsync(string assetName) {
+        try {
+            await using var content = await FileSystem.OpenAppPackageFileAsync(assetName);
+            var additions = await JsonSerializer.DeserializeAsync<List<Book>>(content);
+            if (additions is not null) {
+                foreach (var item in additions)
+                    if (!Books.Any(existing => existing.Id == item.Id)) Books.Add(item);
+            }
+        } catch (Exception ex) {
+            System.Diagnostics.Debug.WriteLine($"Unable to load {assetName}: {ex.Message}");
+        }
+    }
+    private void ShowSaved() { DiyaSpeech.Stop(); showSaved = true; selectedBook = null; }
     private async Task PersistState() {
         var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
         await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi")));
