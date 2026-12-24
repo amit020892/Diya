@@ -206,3 +206,145 @@ button:active{transform:scale(.985)}
 @media(max-height:650px){
   .startup-diya-wrap,.startup-diya{max-height:30dvh!important}
 }
+
+
+/* Consistent, polished devotional collection cards */
+.book-list-scroll .book-grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  gap:12px;
+  padding:7px 2px 18px;
+}
+.book-list-scroll .book-card{
+  display:flex;
+  min-width:0;
+  min-height:232px;
+  flex-direction:column;
+  gap:0;
+  padding:9px;
+  overflow:hidden;
+  border:1px solid #efdfd0;
+  border-radius:17px;
+  background:linear-gradient(180deg,#fff 0%,#fffaf5 100%);
+  box-shadow:0 5px 16px #68401a0d;
+}
+.book-list-scroll .book-cover{
+  position:relative;
+  display:flex;
+  flex:0 0 108px;
+  width:100%;
+  height:108px;
+  min-height:108px;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  overflow:hidden;
+  border-radius:11px;
+  isolation:isolate;
+}
+.book-list-scroll .book-cover::before{
+  position:absolute;
+  z-index:-1;
+  inset:8px;
+  border:1px solid #ffffff40;
+  border-radius:8px;
+  content:"";
+}
+.book-list-scroll .book-cover::after{
+  position:absolute;
+  z-index:-1;
+  right:-18px;
+  bottom:-40px;
+  width:112px;
+  height:112px;
+  border:1px solid #ffffff30;
+  border-radius:50%;
+  box-shadow:0 0 0 12px #ffffff0d,0 0 0 25px #ffffff0a;
+  content:"";
+}
+.book-list-scroll .book-cover span{
+  max-width:90%;
+  overflow:hidden;
+  color:#fff8ed;
+  font-size:clamp(19px,5vw,25px);
+  line-height:1.2;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  text-shadow:0 2px 8px #351b1b55;
+}
+.book-list-scroll .book-cover small{
+  font-size:8px;
+  letter-spacing:1.5px;
+}
+.book-list-scroll .book-info{
+  min-height:105px;
+  flex:1 1 auto;
+  gap:5px;
+  padding:10px 2px 1px;
+}
+.book-list-scroll .book-info strong{
+  display:-webkit-box;
+  min-height:2.75em;
+  overflow:hidden;
+  color:#493323;
+  font-size:14px;
+  font-weight:750;
+  line-height:1.38;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.book-list-scroll .book-info>small{
+  display:block;
+  overflow:hidden;
+  max-width:100%;
+  color:#9a806d;
+  font-size:10px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.book-list-scroll .book-actions{
+  width:100%;
+  gap:6px;
+  margin-top:auto;
+  padding-top:6px;
+}
+.book-list-scroll .primary-small{
+  min-height:32px;
+  flex:1 1 auto;
+  border-radius:9px;
+  font-size:12px;
+  font-weight:700;
+}
+.book-list-scroll .icon-small{
+  flex:0 0 32px;
+  width:32px;
+  height:32px;
+  border-radius:9px;
+}
+.book-list-scroll .category-heading{
+  margin:15px 2px 1px;
+  padding:0 0 2px;
+  font-size:18px;
+  line-height:1.35;
+}
+.reader-text{
+  overflow-wrap:anywhere;
+  word-break:normal;
+}
+.reader-text p{
+  margin:0 0 1.15em;
+  white-space:pre-line;
+  line-height:1.95;
+}
+.reader-text p:last-child{margin-bottom:0}
+@media(max-width:360px){
+  .book-list-scroll .book-grid{gap:9px}
+  .book-list-scroll .book-card{min-height:224px;padding:8px}
+  .book-list-scroll .book-cover{flex-basis:96px;height:96px;min-height:96px}
+  .book-list-scroll .book-info strong{font-size:13px}
+  .book-list-scroll .book-actions{gap:4px}
+  .book-list-scroll .icon-small{flex-basis:29px;width:29px;height:29px}
+}
+@media(min-width:600px){
+  .book-list-scroll .book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

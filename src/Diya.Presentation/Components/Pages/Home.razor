@@ -192,7 +192,17 @@
             var additions = await JsonSerializer.DeserializeAsync<List<Book>>(content);
             if (additions is not null) {
                 foreach (var item in additions)
-                    if (!Books.Any(existing => existing.Id == item.Id)) Books.Add(item);
+                {
+                    // Normalize older catalogue entries that stored escaped line breaks as visible text.
+                    var normalized = item with
+                    {
+                        Chapters = item.Chapters.Select(chapter => chapter with
+                        {
+                            HindiText = chapter.HindiText.Replace("\\n", "\n")
+                        }).ToList()
+                    };
+                    if (!Books.Any(existing => existing.Id == normalized.Id)) Books.Add(normalized);
+                }
             }
         } catch (Exception ex) {
             System.Diagnostics.Debug.WriteLine($"Unable to load {assetName}: {ex.Message}");
