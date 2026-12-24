@@ -54,25 +54,26 @@ jobs:
           $apk = Get-ChildItem "src/Diya.Presentation/bin/Release" -Filter "*.apk" -Recurse | Select-Object -First 1
           if (-not $apk) { throw "No APK was produced." }
           New-Item -ItemType Directory -Force -Path publish, netlify-site | Out-Null
-          Copy-Item $apk.FullName publish/diya.apk -Force
-          "${{ steps.app-version.outputs.version }}" | Set-Content publish/version.txt
-          Copy-Item $apk.FullName netlify-site/diya.apk -Force
-          $hash = (Get-FileHash publish/diya.apk -Algorithm SHA256).Hash.ToLower()
-          "$hash  diya.apk" | Set-Content publish/diya.apk.sha256
-          "$hash  diya.apk" | Set-Content netlify-site/diya.apk.sha256
+          $apkName = "diya-v${{ steps.app-version.outputs.version }}.apk"
+          Copy-Item $apk.FullName (Join-Path publish $apkName) -Force
+           "${{ steps.app-version.outputs.version }}" | Set-Content publish/version.txt
+          Copy-Item $apk.FullName (Join-Path netlify-site $apkName) -Force
+          $hash = (Get-FileHash (Join-Path publish $apkName) -Algorithm SHA256).Hash.ToLower()
+          "$hash  $apkName" | Set-Content (Join-Path publish "$apkName.sha256")
+          "$hash  $apkName" | Set-Content (Join-Path netlify-site "$apkName.sha256")
           @'
-          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diya — Devotional Library</title></head><body style="font-family:system-ui;max-width:600px;margin:15vh auto;padding:24px;text-align:center;background:#fbf7ef;color:#34251b"><h1>Diya</h1><p>Your devotional library for Chalisa, Ramayan, sacred books, Aarti, Stotra and Mantras.</p><a style="display:inline-block;padding:14px 24px;background:#8b4513;color:white;border-radius:10px;text-decoration:none" href="./diya.apk">Download Diya for Android</a></body></html>
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Diya — Devotional Library</title></head><body style="font-family:system-ui;max-width:600px;margin:15vh auto;padding:24px;text-align:center;background:#fbf7ef;color:#34251b"><h1>Diya</h1><p>Your devotional library for Chalisa, Ramayan, sacred books, Aarti, Stotra and Mantras.</p><a style="display:inline-block;padding:14px 24px;background:#8b4513;color:white;border-radius:10px;text-decoration:none" href="./diya-v${{ steps.app-version.outputs.version }}.apk">Download Diya for Android</a></body></html>
           '@ | Set-Content netlify-site/index.html -Encoding utf8
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
         with:
           name: diya-build-output
           path: |
-            publish/diya.apk
-            publish/diya.apk.sha256
+            publish/*.apk
+            publish/*.apk.sha256
             publish/version.txt
             netlify-site/index.html
-            netlify-site/diya.apk
-            netlify-site/diya.apk.sha256
+            netlify-site/*.apk
+            netlify-site/*.apk.sha256
           if-no-files-found: error
           retention-days: 30

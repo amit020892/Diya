@@ -35,8 +35,10 @@ jobs:
         run: |
           set -euo pipefail
           test -s netlify-artifact/netlify-site/index.html
-          test -s netlify-artifact/netlify-site/diya.apk
-          (cd netlify-artifact/netlify-site && sha256sum --check diya.apk.sha256)
+          VERSION="$(tr -d '\r\n' < netlify-artifact/publish/version.txt)"
+          APK_NAME="diya-v${VERSION}.apk"
+          test -s "netlify-artifact/netlify-site/$APK_NAME"
+          (cd netlify-artifact/netlify-site && sha256sum --check "$APK_NAME.sha256")
       - uses: actions/setup-node@v4
         with:
           node-version: 22

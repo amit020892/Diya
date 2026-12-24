@@ -51,8 +51,9 @@ jobs:
           EXPECTED_VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          test -s release-assets/publish/diya.apk
-          test -s release-assets/publish/diya.apk.sha256
+          APK_NAME="diya-v${EXPECTED_VERSION}.apk"
+          test -s "release-assets/publish/$APK_NAME"
+          test -s "release-assets/publish/$APK_NAME.sha256"
           test -s release-assets/publish/version.txt
           ACTUAL_VERSION="$(tr -d '\r\n' < release-assets/publish/version.txt)"
           echo "Expected version: $EXPECTED_VERSION"
@@ -62,7 +63,7 @@ jobs:
             echo "Run a fresh Android build after the previous release, then retry with that build run ID."
             exit 1
           fi
-          (cd release-assets/publish && sha256sum --check diya.apk.sha256)
+          (cd release-assets/publish && sha256sum --check "$APK_NAME.sha256")
       - name: Publish versioned GitHub Release with generated notes
         uses: softprops/action-gh-release@v2
         with:
@@ -71,5 +72,5 @@ jobs:
           generate_release_notes: true
           make_latest: true
           files: |
-            release-assets/publish/diya.apk
-            release-assets/publish/diya.apk.sha256
+            release-assets/publish/*.apk
+            release-assets/publish/*.apk.sha256
