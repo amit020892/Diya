@@ -409,3 +409,23 @@ body{min-height:100vh;overscroll-behavior-y:none}
  .loader-slide-one{opacity:1}
  .loader-dots i{animation:none;opacity:.7}
 }
+
+
+/* Continue-reading shortcut: a calm, compact way back into the last opened prayer. */
+.continue-reading{
+  display:flex;flex:0 0 auto;align-items:center;gap:12px;width:100%;
+  margin:12px 0 0;padding:12px 14px;text-align:left;
+  border:1px solid #ead8c5;border-radius:15px;
+  background:linear-gradient(110deg,#fffaf2 0%,#f8eee2 100%);
+  color:#493323;box-shadow:0 4px 12px #68401a0a;
+}
+.continue-reading-icon{
+  display:grid;flex:0 0 38px;width:38px;height:38px;place-items:center;
+  border-radius:12px;background:#f1dfca;color:#80441f;font-size:23px;
+}
+.continue-reading-copy{display:flex;min-width:0;flex:1;flex-direction:column;gap:3px}
+.continue-reading-copy small{color:#9a7659;font-size:9px;font-weight:750;letter-spacing:.65px}
+.continue-reading-copy strong{overflow:hidden;font-size:14px;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+.continue-reading-copy span{overflow:hidden;color:#8c7867;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
+.continue-reading-arrow{color:#9a7659;font-size:26px;line-height:1}
+.library-home .continue-reading{min-height:68px}

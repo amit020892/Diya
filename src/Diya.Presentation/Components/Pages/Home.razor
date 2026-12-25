@@ -62,6 +62,18 @@
             <p>@(language == "hi" ? "हनुमान जी और माँ दुर्गा की आरतियाँ, चालीसा और स्तुतियाँ।" : "Explore prayers, chalisas and hymns dedicated to Hanuman Ji and Maa Durga.")</p>
             <div class="welcome-symbol">🪔</div>
         </section>
+        @if (!showSaved && LastReadBook is { } lastReadBook)
+        {
+            <button class="continue-reading" @onclick="ResumeReading">
+                <span class="continue-reading-icon">↻</span>
+                <span class="continue-reading-copy">
+                    <small>@(language == "hi" ? "जहाँ छोड़ा था, वहीं से पढ़ें" : "PICK UP WHERE YOU LEFT OFF")</small>
+                    <strong>@(language == "hi" ? lastReadBook.HindiTitle : lastReadBook.Title)</strong>
+                    <span>@lastReadBook.Chapters[Math.Clamp(lastReadChapterIndex, 0, lastReadBook.Chapters.Count - 1)].HindiTitle</span>
+                </span>
+                <span class="continue-reading-arrow">›</span>
+            </button>
+        }
         <section class="library-section">
             <div class="section-heading"><div><div class="eyebrow">@(language == "hi" ? "अन्वेषण" : "EXPLORE")</div><h2>@(showSaved ? (language == "hi" ? "सहेजे गए पाठ" : "Saved collection") : (language == "hi" ? "आपका संग्रह" : "Your collection"))</h2></div><div class="list-tools"><span class="item-count">@FilteredBooks.Count @(language == "hi" ? "पाठ" : "items")</span><div class="list-language"><button class="@(language == "hi" ? "selected" : "")" @onclick='() => SetListLanguage("hi")'>हिन्दी</button><button class="@(language == "en" ? "selected" : "")" @onclick='() => SetListLanguage("en")'>English</button></div></div></div>
             <label class="search-box"><span>⌕</span><input aria-label="भक्ति पाठ खोजें" placeholder="@(language == "hi" ? "आरती, चालीसा, स्तुति खोजें..." : "Search prayers, chalisas, hymns...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
@@ -166,6 +178,9 @@
     private Book? selectedBook;
     private HashSet<string> savedIds = new(StringComparer.Ordinal);
     private HashSet<string> bookmarks = new(StringComparer.Ordinal);
+    private string? lastReadBookId;
+    private int lastReadChapterIndex;
+    private Book? LastReadBook => Books.FirstOrDefault(book => book.Id == lastReadBookId && book.Chapters.Count > 0);
     private bool bookmarked => selectedBook is not null && bookmarks.Contains($"{selectedBook.Id}:{chapterIndex}");
 
     private List<Book> FilteredBooks => Books.Where(b => (!showSaved || savedIds.Contains(b.Id)) &&
@@ -183,7 +198,14 @@
             var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
             if (File.Exists(path)) {
                 var state = JsonSerializer.Deserialize<LibraryState>(await File.ReadAllTextAsync(path));
-                if (state is not null) { savedIds = state.Saved.ToHashSet(StringComparer.Ordinal); bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal); language = "hi"; languageChosen = true; }
+                if (state is not null) {
+                    savedIds = state.Saved.ToHashSet(StringComparer.Ordinal);
+                    bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal);
+                    lastReadBookId = state.LastReadBookId;
+                    lastReadChapterIndex = Math.Max(0, state.LastReadChapterIndex);
+                    language = "hi";
+                    languageChosen = true;
+                }
             }
             await LoadBooksAsync("hanuman-content.json");
             await LoadBooksAsync("durga-content.json");
@@ -198,10 +220,29 @@
             isLoading = false;
         }
     }
-private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi");
-    
-    private void OpenBook(Book book) { DiyaSpeech.Stop(); selectedBook = book; chapterIndex = 0; fontSize = 19; }
-    private void SelectChapter(int index) { DiyaSpeech.Stop(); chapterIndex = index; }
+private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi", string? LastReadBookId = null, int LastReadChapterIndex = 0);
+
+    private async Task OpenBook(Book book) {
+        DiyaSpeech.Stop();
+        lastReadChapterIndex = lastReadBookId == book.Id ? Math.Clamp(lastReadChapterIndex, 0, book.Chapters.Count - 1) : 0;
+        lastReadBookId = book.Id;
+        selectedBook = book;
+        chapterIndex = lastReadChapterIndex;
+        fontSize = 19;
+        await PersistState();
+    }
+    private async Task ResumeReading() {
+        if (LastReadBook is { } book)
+            await OpenBook(book);
+    }
+    private async Task SelectChapter(int index) {
+        if (selectedBook is null || index < 0 || index >= selectedBook.Chapters.Count) return;
+        DiyaSpeech.Stop();
+        chapterIndex = index;
+        lastReadBookId = selectedBook.Id;
+        lastReadChapterIndex = index;
+        await PersistState();
+    }
     private void CloseBook() { DiyaSpeech.Stop(); selectedBook = null; }
     private string speechStatus = "";
     private async Task StartReading() {
@@ -244,7 +285,7 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
     private void ShowSaved() { DiyaSpeech.Stop(); showSaved = true; selectedBook = null; }
     private async Task PersistState() {
         var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
-        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi")));
+        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi", lastReadBookId, lastReadChapterIndex)));
     }
     private async Task ToggleSave(string id) {
         if (!savedIds.Add(id)) savedIds.Remove(id);
