@@ -108,12 +108,13 @@
     else
     {
         <section class="reader-top"><button class="back-button" @onclick="CloseBook">‹ @(language == "hi" ? "पुस्तकालय" : "Library")</button><span>@(language == "hi" ? "पठन मोड" : "READING MODE")</span></section>
-        <article class="reader">
+        <article class="reader reader-@readerTheme">
             <div class="reader-kicker">DIYA · @selectedBook.CategoryHindi</div>
             <h1>@selectedBook.HindiTitle</h1>
             <p class="reader-description">@selectedBook.HindiDescription</p>
             <div class="reader-toolbar">
                 <button @onclick="() => fontSize = Math.Max(15, fontSize - 1)">A−</button><span>@fontSize px</span><button @onclick="() => fontSize = Math.Min(28, fontSize + 1)">A+</button>
+                <button class="reader-theme-button" @onclick="ToggleReaderTheme" aria-label="@(language == "hi" ? "पठन पृष्ठभूमि बदलें" : "Change reading background")">@(readerTheme == "paper" ? (language == "hi" ? "◐ सेपिया" : "◐ Sepia") : (language == "hi" ? "☼ कागज़" : "☼ Paper"))</button>
                 <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? (language == "hi" ? "★ बुकमार्क किया" : "★ Bookmarked") : (language == "hi" ? "☆ बुकमार्क" : "☆ Bookmark"))</button>
             </div>
             <div class="voice-controls">
@@ -174,6 +175,8 @@
     private void SetListLanguage(string value) => language = value;
     private bool showSaved;
     private int fontSize = 19;
+    private string readerTheme = "paper";
+    private void ToggleReaderTheme() => readerTheme = readerTheme == "paper" ? "sepia" : "paper";
     private int chapterIndex;
     private Book? selectedBook;
     private HashSet<string> savedIds = new(StringComparer.Ordinal);

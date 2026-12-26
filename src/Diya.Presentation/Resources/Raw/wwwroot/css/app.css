@@ -429,3 +429,14 @@ body{min-height:100vh;overscroll-behavior-y:none}
 .continue-reading-copy span{overflow:hidden;color:#8c7867;font-size:11px;text-overflow:ellipsis;white-space:nowrap}
 .continue-reading-arrow{color:#9a7659;font-size:26px;line-height:1}
 .library-home .continue-reading{min-height:68px}
+
+
+/* Reader comfort: optional warm sepia paper without changing devotional text. */
+.reader-sepia{background:#f3ead9;border-color:#e5d6bd}
+.reader-sepia .reader-kicker,.reader-sepia h1,.reader-sepia h2{color:#65452c}
+.reader-sepia .reader-description,.reader-sepia .reader-text{color:#4a392a}
+.reader-sepia .reader-toolbar{border-color:#dfcfb8}
+.reader-sepia .reader-toolbar button{background:#eadcc6;border-color:#d8c5a8;color:#65452c}
+.reader-sepia .reader-footer{border-color:#dfcfb8}
+.reader-sepia .content-note{background:#e9dcc7;color:#705a43}
+.reader-toolbar .reader-theme-button{border-color:#dfc7a9;background:#fff3df;color:#79502e}
