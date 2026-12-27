@@ -113,7 +113,7 @@
             <h1>@selectedBook.HindiTitle</h1>
             <p class="reader-description">@selectedBook.HindiDescription</p>
             <div class="reader-toolbar">
-                <button @onclick="() => fontSize = Math.Max(15, fontSize - 1)">A−</button><span>@fontSize px</span><button @onclick="() => fontSize = Math.Min(28, fontSize + 1)">A+</button>
+                <button @onclick="() => SetFontSize(fontSize - 1)" aria-label="अक्षर छोटे करें">A−</button><span>@fontSize px</span><button @onclick="() => SetFontSize(fontSize + 1)" aria-label="अक्षर बड़े करें">A+</button>
                 <button class="reader-theme-button" @onclick="ToggleReaderTheme" aria-label="@(language == "hi" ? "पठन पृष्ठभूमि बदलें" : "Change reading background")">@(readerTheme == "paper" ? (language == "hi" ? "◐ सेपिया" : "◐ Sepia") : (language == "hi" ? "☼ कागज़" : "☼ Paper"))</button>
                 <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? (language == "hi" ? "★ बुकमार्क किया" : "★ Bookmarked") : (language == "hi" ? "☆ बुकमार्क" : "☆ Bookmark"))</button>
             </div>
@@ -176,7 +176,14 @@
     private bool showSaved;
     private int fontSize = 19;
     private string readerTheme = "paper";
-    private void ToggleReaderTheme() => readerTheme = readerTheme == "paper" ? "sepia" : "paper";
+    private async Task ToggleReaderTheme() {
+        readerTheme = readerTheme == "paper" ? "sepia" : "paper";
+        await PersistState();
+    }
+    private async Task SetFontSize(int value) {
+        fontSize = Math.Clamp(value, 15, 28);
+        await PersistState();
+    }
     private int chapterIndex;
     private Book? selectedBook;
     private HashSet<string> savedIds = new(StringComparer.Ordinal);
@@ -206,6 +213,8 @@
                     bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal);
                     lastReadBookId = state.LastReadBookId;
                     lastReadChapterIndex = Math.Max(0, state.LastReadChapterIndex);
+                    fontSize = Math.Clamp(state.ReaderFontSize, 15, 28);
+                    readerTheme = state.ReaderTheme == "sepia" ? "sepia" : "paper";
                     language = "hi";
                     languageChosen = true;
                 }
@@ -223,7 +232,7 @@
             isLoading = false;
         }
     }
-private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi", string? LastReadBookId = null, int LastReadChapterIndex = 0);
+private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi", string? LastReadBookId = null, int LastReadChapterIndex = 0, int ReaderFontSize = 19, string ReaderTheme = "paper");
 
     private async Task OpenBook(Book book) {
         DiyaSpeech.Stop();
@@ -231,7 +240,6 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
         lastReadBookId = book.Id;
         selectedBook = book;
         chapterIndex = lastReadChapterIndex;
-        fontSize = 19;
         await PersistState();
     }
     private async Task ResumeReading() {
@@ -288,7 +296,7 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
     private void ShowSaved() { DiyaSpeech.Stop(); showSaved = true; selectedBook = null; }
     private async Task PersistState() {
         var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
-        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi", lastReadBookId, lastReadChapterIndex)));
+        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi", lastReadBookId, lastReadChapterIndex, fontSize, readerTheme)));
     }
     private async Task ToggleSave(string id) {
         if (!savedIds.Add(id)) savedIds.Remove(id);
