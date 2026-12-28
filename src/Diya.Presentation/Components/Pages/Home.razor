@@ -51,7 +51,8 @@
     <header class="topbar">
         <div class="brand-mark">ॐ</div>
         <div><div class="brand-name">Diya</div><div class="brand-caption">@(language == "hi" ? "आपका भक्ति पुस्तकालय" : "YOUR DEVOTIONAL LIBRARY")</div></div>
-        <button class="saved-shortcut" @onclick="ShowSaved">♡ @savedIds.Count</button>
+        <button class="saved-shortcut" @onclick="ShowBookmarks" aria-label="बुकमार्क">★ @bookmarks.Count</button>
+        <button class="saved-shortcut" @onclick="ShowSaved" aria-label="सहेजे गए पाठ">♡ @savedIds.Count</button>
     </header>
 
     @if (selectedBook is null)
@@ -62,7 +63,28 @@
             <p>@(language == "hi" ? "हनुमान जी और माँ दुर्गा की आरतियाँ, चालीसा और स्तुतियाँ।" : "Explore prayers, chalisas and hymns dedicated to Hanuman Ji and Maa Durga.")</p>
             <div class="welcome-symbol">🪔</div>
         </section>
-        @if (!showSaved && LastReadBook is { } lastReadBook)
+        @if (showBookmarks)
+        {
+            <section class="bookmark-library">
+                <div class="section-heading"><div><div class="eyebrow">DIYA · BOOKMARKS</div><h2>@(language == "hi" ? "आपके बुकमार्क" : "Your bookmarks")</h2></div><span class="item-count">@BookmarkedChapters.Count @(language == "hi" ? "स्थान" : "saved places")</span></div>
+                @if (BookmarkedChapters.Count == 0)
+                {
+                    <div class="empty-state"><strong>@(language == "hi" ? "अभी कोई बुकमार्क नहीं है" : "No bookmarks yet")</strong><span>@(language == "hi" ? "पढ़ते समय ★ बुकमार्क दबाकर किसी अध्याय को यहाँ रखें।" : "Tap ★ Bookmark while reading to save a chapter here.")</span></div>
+                }
+                else
+                {
+                    @foreach (var entry in BookmarkedChapters)
+                    {
+                        <button class="bookmark-entry" @onclick="() => OpenBookAtChapter(entry.Book, entry.ChapterIndex)">
+                            <span class="bookmark-entry-star">★</span>
+                            <span class="bookmark-entry-copy"><strong>@entry.Book.HindiTitle</strong><small>@entry.Book.Chapters[entry.ChapterIndex].HindiTitle</small></span>
+                            <span class="continue-reading-arrow">›</span>
+                        </button>
+                    }
+                }
+            </section>
+        }
+        else if (!showSaved && LastReadBook is { } lastReadBook)
         {
             <button class="continue-reading" @onclick="ResumeReading">
                 <span class="continue-reading-icon">↻</span>
@@ -74,6 +96,8 @@
                 <span class="continue-reading-arrow">›</span>
             </button>
         }
+        @if (!showBookmarks)
+        {
         <section class="library-section">
             <div class="section-heading"><div><div class="eyebrow">@(language == "hi" ? "अन्वेषण" : "EXPLORE")</div><h2>@(showSaved ? (language == "hi" ? "सहेजे गए पाठ" : "Saved collection") : (language == "hi" ? "आपका संग्रह" : "Your collection"))</h2></div><div class="list-tools"><span class="item-count">@FilteredBooks.Count @(language == "hi" ? "पाठ" : "items")</span><div class="list-language"><button class="@(language == "hi" ? "selected" : "")" @onclick='() => SetListLanguage("hi")'>हिन्दी</button><button class="@(language == "en" ? "selected" : "")" @onclick='() => SetListLanguage("en")'>English</button></div></div></div>
             <label class="search-box"><span>⌕</span><input aria-label="भक्ति पाठ खोजें" placeholder="@(language == "hi" ? "आरती, चालीसा, स्तुति खोजें..." : "Search prayers, chalisas, hymns...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
@@ -103,7 +127,8 @@
             }
             </div>
         </section>
-        <nav class="bottom-nav"><button class="@(!showSaved ? "active" : "")" @onclick="() => showSaved = false">⌂<span>मुख्य पृष्ठ</span></button><button class="@(showSaved ? "active" : "")" @onclick="ShowSaved">▤<span>सहेजे गए</span></button></nav>
+        }
+        <nav class="bottom-nav"><button class="@(!showSaved && !showBookmarks ? "active" : "")" @onclick="ShowHome">⌂<span>मुख्य पृष्ठ</span></button><button class="@(showSaved ? "active" : "")" @onclick="ShowSaved">▤<span>सहेजे गए</span></button><button class="@(showBookmarks ? "active" : "")" @onclick="ShowBookmarks">★<span>बुकमार्क</span></button></nav>
     }
     else
     {
@@ -174,6 +199,7 @@
     private Task SetLanguage(string value) => Task.CompletedTask;
     private void SetListLanguage(string value) => language = value;
     private bool showSaved;
+    private bool showBookmarks;
     private int fontSize = 19;
     private string readerTheme = "paper";
     private async Task ToggleReaderTheme() {
@@ -191,6 +217,11 @@
     private string? lastReadBookId;
     private int lastReadChapterIndex;
     private Book? LastReadBook => Books.FirstOrDefault(book => book.Id == lastReadBookId && book.Chapters.Count > 0);
+    private List<(Book Book, int ChapterIndex)> BookmarkedChapters => Books
+        .SelectMany(book => Enumerable.Range(0, book.Chapters.Count)
+            .Where(index => bookmarks.Contains($"{book.Id}:{index}"))
+            .Select(index => (book, index)))
+        .ToList();
     private bool bookmarked => selectedBook is not null && bookmarks.Contains($"{selectedBook.Id}:{chapterIndex}");
 
     private List<Book> FilteredBooks => Books.Where(b => (!showSaved || savedIds.Contains(b.Id)) &&
@@ -293,7 +324,15 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
             System.Diagnostics.Debug.WriteLine($"Unable to load {assetName}: {ex.Message}");
         }
     }
-    private void ShowSaved() { DiyaSpeech.Stop(); showSaved = true; selectedBook = null; }
+    private void ShowHome() { showSaved = false; showBookmarks = false; selectedBook = null; }
+    private void ShowSaved() { DiyaSpeech.Stop(); showSaved = true; showBookmarks = false; selectedBook = null; }
+    private void ShowBookmarks() { DiyaSpeech.Stop(); showSaved = false; showBookmarks = true; selectedBook = null; }
+    private async Task OpenBookAtChapter(Book book, int index) {
+        await OpenBook(book);
+        await SelectChapter(index);
+        showBookmarks = false;
+        showSaved = false;
+    }
     private async Task PersistState() {
         var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
         await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi", lastReadBookId, lastReadChapterIndex, fontSize, readerTheme)));
