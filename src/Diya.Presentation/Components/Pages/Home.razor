@@ -166,7 +166,7 @@
                 @foreach (var paragraph in selectedBook.Chapters[chapterIndex].HindiText.Split("\n\n"))
                 { <p>@paragraph</p> }
             </div>
-            <div class="reader-footer"><button @onclick="() => ToggleSave(selectedBook.Id)">@(savedIds.Contains(selectedBook.Id) ? (language == "hi" ? "✓ ऑफ़लाइन सहेजा" : "✓ Saved offline") : (language == "hi" ? "♡ ऑफ़लाइन सहेजें" : "♡ Save offline"))</button><button @onclick="() => ExportBook(selectedBook)">↓ @(language == "hi" ? "डाउनलोड / साझा करें" : "Download / Share")</button></div>
+            <div class="reader-footer"><button @onclick="() => ToggleSave(selectedBook.Id)">@(savedIds.Contains(selectedBook.Id) ? (language == "hi" ? "✓ ऑफ़लाइन सहेजा" : "✓ Saved offline") : (language == "hi" ? "♡ ऑफ़लाइन सहेजें" : "♡ Save offline"))</button><button @onclick="() => ExportBook(selectedBook)">↓ @(language == "hi" ? "पूरा संग्रह साझा करें" : "Share full collection")</button><button @onclick="() => ExportChapter(selectedBook, chapterIndex)">↗ @(language == "hi" ? "यह अध्याय साझा करें" : "Share this chapter")</button></div>
             <p class="content-note">@(language == "hi" ? selectedBook.HindiNote : selectedBook.Note)</p>
         </article>
     }
@@ -346,6 +346,19 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
         var key = $"{selectedBook.Id}:{chapterIndex}";
         if (!bookmarks.Add(key)) bookmarks.Remove(key);
         await PersistState();
+    }
+    private async Task ExportChapter(Book book, int index) {
+        if (index < 0 || index >= book.Chapters.Count) return;
+        var chapter = book.Chapters[index];
+        var fileName = $"{book.Id}-chapter-{index + 1}.txt";
+        var file = Path.Combine(FileSystem.CacheDirectory, fileName);
+        var content = string.Join(Environment.NewLine + Environment.NewLine,
+            new[] { book.HindiTitle, chapter.HindiTitle, chapter.HindiText });
+        await File.WriteAllTextAsync(file, content);
+        await Share.Default.RequestAsync(new ShareFileRequest {
+            Title = $"Diya · {chapter.HindiTitle}",
+            File = new ShareFile(file)
+        });
     }
     private async Task OpenYoutube(string url) { await Launcher.Default.OpenAsync(url); }
     private async Task ExportBook(Book book) {
