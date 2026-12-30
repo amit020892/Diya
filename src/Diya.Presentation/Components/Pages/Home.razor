@@ -4,6 +4,7 @@
 @using Microsoft.Maui.ApplicationModel.DataTransfer
 @using Microsoft.Maui.Storage
 @using Microsoft.Maui.Media
+@using Microsoft.Maui.Devices
 
 <PageTitle>दीया · आपका भक्ति संग्रह</PageTitle>
 
@@ -140,6 +141,7 @@
             <div class="reader-toolbar">
                 <button @onclick="() => SetFontSize(fontSize - 1)" aria-label="अक्षर छोटे करें">A−</button><span>@fontSize px</span><button @onclick="() => SetFontSize(fontSize + 1)" aria-label="अक्षर बड़े करें">A+</button>
                 <button class="reader-theme-button" @onclick="ToggleReaderTheme" aria-label="@(language == "hi" ? "पठन पृष्ठभूमि बदलें" : "Change reading background")">@(readerTheme == "paper" ? (language == "hi" ? "◐ सेपिया" : "◐ Sepia") : (language == "hi" ? "☼ कागज़" : "☼ Paper"))</button>
+                <button class="keep-awake-button @(keepScreenAwake ? "enabled" : "")" @onclick="ToggleKeepScreenAwake" aria-pressed="@keepScreenAwake" aria-label="@(language == "hi" ? "पढ़ते समय स्क्रीन चालू रखें" : "Keep screen on while reading")">@(keepScreenAwake ? "☀" : "◌") @(language == "hi" ? (keepScreenAwake ? "स्क्रीन चालू" : "स्क्रीन चालू रखें") : (keepScreenAwake ? "Awake" : "Keep awake"))</button>
                 <button class="bookmark-button" @onclick="ToggleBookmark">@(bookmarked ? (language == "hi" ? "★ बुकमार्क किया" : "★ Bookmarked") : (language == "hi" ? "☆ बुकमार्क" : "☆ Bookmark"))</button>
             </div>
             <div class="voice-controls">
@@ -285,7 +287,18 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
         lastReadChapterIndex = index;
         await PersistState();
     }
-    private void CloseBook() { DiyaSpeech.Stop(); selectedBook = null; }
+    private bool keepScreenAwake;
+    private void ToggleKeepScreenAwake()
+    {
+        keepScreenAwake = !keepScreenAwake;
+        DeviceDisplay.Current.KeepScreenOn = keepScreenAwake;
+    }
+    private void DisableKeepScreenAwake()
+    {
+        keepScreenAwake = false;
+        DeviceDisplay.Current.KeepScreenOn = false;
+    }
+    private void CloseBook() { DiyaSpeech.Stop(); DisableKeepScreenAwake(); selectedBook = null; }
     private string speechStatus = "";
     private async Task StartReading() {
         if (selectedBook is null) return;
@@ -301,7 +314,7 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
           catch { speechStatus = "आवाज़ शुरू नहीं हो सकी। Android की टेक्स्ट-टू-स्पीच सेटिंग जाँचें।"; }
     }
     private void StopReading() { DiyaSpeech.Stop(); speechStatus = "पाठ रोक दिया गया।"; }
-    public void Dispose() { DiyaSpeech.Stop(); }
+    public void Dispose() { DiyaSpeech.Stop(); DisableKeepScreenAwake(); }
     private async Task LoadBooksAsync(string assetName) {
         try {
             await using var content = await FileSystem.OpenAppPackageFileAsync(assetName);

@@ -454,3 +454,17 @@ body{min-height:100vh;overscroll-behavior-y:none}
 .bookmark-entry-copy strong,.bookmark-entry-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bookmark-entry-copy strong{font-size:14px}
 .bookmark-entry-copy small{font-size:12px;color:#8d7866}
+
+
+/* Optional screen-awake control for uninterrupted devotional reading. */
+.reader-toolbar .keep-awake-button{
+  flex:0 0 auto;min-height:36px;padding:7px 10px;
+  border:1px solid #e5d8c8;border-radius:10px;
+  background:#fffaf4;color:#765b43;font-size:11px;font-weight:650;
+  white-space:nowrap;
+}
+.reader-toolbar .keep-awake-button.enabled{
+  border-color:#d8bd91;background:#f4e7d1;color:#75471f;
+}
+.reader-sepia .reader-toolbar .keep-awake-button{background:#eadcc6;border-color:#d8c5a8;color:#65452c}
+.reader-sepia .reader-toolbar .keep-awake-button.enabled{background:#e3cfad;border-color:#c9a977;color:#62401f}
