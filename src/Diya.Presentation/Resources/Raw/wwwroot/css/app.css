@@ -468,3 +468,17 @@ body{min-height:100vh;overscroll-behavior-y:none}
 }
 .reader-sepia .reader-toolbar .keep-awake-button{background:#eadcc6;border-color:#d8c5a8;color:#65452c}
 .reader-sepia .reader-toolbar .keep-awake-button.enabled{background:#e3cfad;border-color:#c9a977;color:#62401f}
+
+
+/* Optional wider line spacing for easier long-form Hindi reading. */
+.reader-toolbar .line-spacing-button{
+  border-color:#e6d4c0;background:#fbf3e9;color:#78431f;
+  white-space:nowrap;
+}
+.reader-toolbar .line-spacing-button[aria-pressed="true"]{
+  border-color:#9b6843;background:#f1e0cc;color:#633719;
+}
+@media(max-width:430px){
+  .reader-toolbar{flex-wrap:wrap}
+  .reader-toolbar .bookmark-button{margin-left:0}
+}
