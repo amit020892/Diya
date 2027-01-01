@@ -121,6 +121,13 @@ else:
     if "पवनतनय संकट हरन" not in chalisa or "हृदय बसहु सुर भूप" not in chalisa:
         fail("Hanuman Chalisa: closing doha is missing or incomplete")
 
+# Reader search must cover devotional chapter text, not only catalogue titles.
+home_source = (ROOT / "src/Diya.Presentation/Components/Pages/Home.razor").read_text(encoding="utf-8")
+if "Matches(chapter.HindiText, query)" not in home_source:
+    fail("Library search must include Hindi devotional chapter text")
+if "FindMatchingChapterIndex(book, searchText.Trim())" not in home_source:
+    fail("Opening a search result must navigate to the matching chapter")
+
 if errors:
     print("DEVOTIONAL CONTENT VALIDATION FAILED:")
     for error in errors:

@@ -101,7 +101,7 @@
         {
         <section class="library-section">
             <div class="section-heading"><div><div class="eyebrow">@(language == "hi" ? "अन्वेषण" : "EXPLORE")</div><h2>@(showSaved ? (language == "hi" ? "सहेजे गए पाठ" : "Saved collection") : (language == "hi" ? "आपका संग्रह" : "Your collection"))</h2></div><div class="list-tools"><span class="item-count">@FilteredBooks.Count @(language == "hi" ? "पाठ" : "items")</span><div class="list-language"><button class="@(language == "hi" ? "selected" : "")" @onclick='() => SetListLanguage("hi")'>हिन्दी</button><button class="@(language == "en" ? "selected" : "")" @onclick='() => SetListLanguage("en")'>English</button></div></div></div>
-            <label class="search-box"><span>⌕</span><input aria-label="भक्ति पाठ खोजें" placeholder="@(language == "hi" ? "आरती, चालीसा, स्तुति खोजें..." : "Search prayers, chalisas, hymns...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
+            <label class="search-box"><span>⌕</span><input aria-label="भक्ति पाठ खोजें" placeholder="@(language == "hi" ? "नाम या पाठ की पंक्ति खोजें..." : "Search titles or lines in the text...")" @bind="searchText" @bind:event="oninput" />@if (!string.IsNullOrWhiteSpace(searchText)){<button class="clear-search" @onclick="() => searchText = string.Empty">×</button>}</label>
             
             <div class="book-list-scroll" aria-label="Book list">
             @if (FilteredBooks.Count == 0)
@@ -226,10 +226,28 @@
         .ToList();
     private bool bookmarked => selectedBook is not null && bookmarks.Contains($"{selectedBook.Id}:{chapterIndex}");
 
-    private List<Book> FilteredBooks => Books.Where(b => (!showSaved || savedIds.Contains(b.Id)) &&
-        (string.IsNullOrWhiteSpace(searchText) || b.Title.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-         b.HindiTitle.Contains(searchText, StringComparison.OrdinalIgnoreCase) || b.Category.Contains(searchText, StringComparison.OrdinalIgnoreCase) ||
-         b.CategoryHindi.Contains(searchText, StringComparison.OrdinalIgnoreCase))).ToList();
+    private static bool Matches(string? text, string query) =>
+        !string.IsNullOrEmpty(text) && text.Contains(query, StringComparison.OrdinalIgnoreCase);
+
+    private bool BookMatchesSearch(Book book, string query) =>
+        Matches(book.Title, query) || Matches(book.HindiTitle, query) ||
+        Matches(book.Category, query) || Matches(book.CategoryHindi, query) ||
+        book.Chapters.Any(chapter => Matches(chapter.Title, query) ||
+            Matches(chapter.HindiTitle, query) || Matches(chapter.HindiText, query));
+
+    private int FindMatchingChapterIndex(Book book, string query) {
+        if (string.IsNullOrWhiteSpace(query)) return -1;
+        for (var index = 0; index < book.Chapters.Count; index++) {
+            var chapter = book.Chapters[index];
+            if (Matches(chapter.Title, query) || Matches(chapter.HindiTitle, query) || Matches(chapter.HindiText, query))
+                return index;
+        }
+        return -1;
+    }
+
+    private List<Book> FilteredBooks => Books.Where(book =>
+        (!showSaved || savedIds.Contains(book.Id)) &&
+        (string.IsNullOrWhiteSpace(searchText) || BookMatchesSearch(book, searchText.Trim()))).ToList();
 
     protected override async Task OnInitializedAsync()
     {
@@ -269,7 +287,10 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
 
     private async Task OpenBook(Book book) {
         DiyaSpeech.Stop();
-        lastReadChapterIndex = lastReadBookId == book.Id ? Math.Clamp(lastReadChapterIndex, 0, book.Chapters.Count - 1) : 0;
+        var matchingChapter = FindMatchingChapterIndex(book, searchText.Trim());
+        lastReadChapterIndex = matchingChapter >= 0
+            ? matchingChapter
+            : lastReadBookId == book.Id ? Math.Clamp(lastReadChapterIndex, 0, book.Chapters.Count - 1) : 0;
         lastReadBookId = book.Id;
         selectedBook = book;
         chapterIndex = lastReadChapterIndex;
