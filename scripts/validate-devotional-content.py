@@ -128,6 +128,13 @@ if "Matches(chapter.HindiText, query)" not in home_source:
 if "FindMatchingChapterIndex(book, searchText.Trim())" not in home_source:
     fail("Opening a search result must navigate to the matching chapter")
 
+# Chapter completion must be stored locally and exposed as an explicit reader action.
+for required in ("completedChapters", "ToggleChapterRead", "CompletedChapters", "CompletedChapterCount"):
+    if required not in home_source:
+        fail(f"Chapter reading progress is missing required implementation: {required}")
+if "Mark as read" not in home_source or "पढ़ लिया चिह्नित करें" not in home_source:
+    fail("Chapter completion action must have English and Hindi labels")
+
 if errors:
     print("DEVOTIONAL CONTENT VALIDATION FAILED:")
     for error in errors:

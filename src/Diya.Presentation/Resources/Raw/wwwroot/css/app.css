@@ -482,3 +482,21 @@ body{min-height:100vh;overscroll-behavior-y:none}
   .reader-toolbar{flex-wrap:wrap}
   .reader-toolbar .bookmark-button{margin-left:0}
 }
+
+
+/* Gentle chapter completion control, kept visually secondary to the devotional text. */
+.chapter-reading-status{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:4px 0 14px;padding:10px 12px;border:1px solid #eadfce;
+  border-radius:12px;background:#fffaf3;color:#8a735f;font-size:11px;
+}
+.mark-read-button{
+  flex:0 0 auto;padding:7px 10px;border:1px solid #d9c6ad;border-radius:9px;
+  background:#fff;color:#77563d;font-size:11px;font-weight:700;
+}
+.mark-read-button.completed{
+  border-color:#c8d8bd;background:#edf4e8;color:#47643d;
+}
+@media(max-width:380px){
+  .chapter-reading-status{align-items:flex-start;flex-direction:column}
+}

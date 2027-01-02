@@ -163,6 +163,10 @@
                     <button class="@(chapterIndex == index ? "selected" : "")" @onclick="() => SelectChapter(index)">@selectedBook.Chapters[index].HindiTitle</button>
                 }
             </div>
+            <div class="chapter-reading-status">
+                <span>@(language == "hi" ? $"{CompletedChapterCount(selectedBook)} / {selectedBook.Chapters.Count} अध्याय पढ़े गए" : $"{CompletedChapterCount(selectedBook)} / {selectedBook.Chapters.Count} chapters read")</span>
+                <button class="mark-read-button @(chapterRead ? "completed" : "")" @onclick="ToggleChapterRead" aria-pressed="@chapterRead">@(chapterRead ? (language == "hi" ? "✓ पढ़ लिया" : "✓ Read") : (language == "hi" ? "○ पढ़ लिया चिह्नित करें" : "○ Mark as read"))</button>
+            </div>
             <h2>@selectedBook.Chapters[chapterIndex].HindiTitle</h2>
             <div class="reader-text" style="font-size:@(fontSize)px">
                 @foreach (var paragraph in selectedBook.Chapters[chapterIndex].HindiText.Split("\n\n"))
@@ -216,6 +220,7 @@
     private Book? selectedBook;
     private HashSet<string> savedIds = new(StringComparer.Ordinal);
     private HashSet<string> bookmarks = new(StringComparer.Ordinal);
+    private HashSet<string> completedChapters = new(StringComparer.Ordinal);
     private string? lastReadBookId;
     private int lastReadChapterIndex;
     private Book? LastReadBook => Books.FirstOrDefault(book => book.Id == lastReadBookId && book.Chapters.Count > 0);
@@ -225,6 +230,8 @@
             .Select(index => (book, index)))
         .ToList();
     private bool bookmarked => selectedBook is not null && bookmarks.Contains($"{selectedBook.Id}:{chapterIndex}");
+    private bool chapterRead => selectedBook is not null && completedChapters.Contains($"{selectedBook.Id}:{chapterIndex}");
+    private int CompletedChapterCount(Book book) => Enumerable.Range(0, book.Chapters.Count).Count(index => completedChapters.Contains($"{book.Id}:{index}"));
 
     private static bool Matches(string? text, string query) =>
         !string.IsNullOrEmpty(text) && text.Contains(query, StringComparison.OrdinalIgnoreCase);
@@ -262,6 +269,7 @@
                 if (state is not null) {
                     savedIds = state.Saved.ToHashSet(StringComparer.Ordinal);
                     bookmarks = state.Bookmarks.ToHashSet(StringComparer.Ordinal);
+                    completedChapters = (state.CompletedChapters ?? new List<string>()).ToHashSet(StringComparer.Ordinal);
                     lastReadBookId = state.LastReadBookId;
                     lastReadChapterIndex = Math.Max(0, state.LastReadChapterIndex);
                     fontSize = Math.Clamp(state.ReaderFontSize, 15, 28);
@@ -283,7 +291,7 @@
             isLoading = false;
         }
     }
-private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi", string? LastReadBookId = null, int LastReadChapterIndex = 0, int ReaderFontSize = 19, string ReaderTheme = "paper");
+private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, string Language = "hi", string? LastReadBookId = null, int LastReadChapterIndex = 0, int ReaderFontSize = 19, string ReaderTheme = "paper", List<string>? CompletedChapters = null);
 
     private async Task OpenBook(Book book) {
         DiyaSpeech.Stop();
@@ -369,7 +377,7 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
     }
     private async Task PersistState() {
         var path = Path.Combine(FileSystem.AppDataDirectory, "diya-library-state.json");
-        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi", lastReadBookId, lastReadChapterIndex, fontSize, readerTheme)));
+        await File.WriteAllTextAsync(path, JsonSerializer.Serialize(new LibraryState(savedIds.ToList(), bookmarks.ToList(), "hi", lastReadBookId, lastReadChapterIndex, fontSize, readerTheme, completedChapters.ToList())));
     }
     private async Task ToggleSave(string id) {
         if (!savedIds.Add(id)) savedIds.Remove(id);
@@ -379,6 +387,12 @@ private sealed record LibraryState(List<string> Saved, List<string> Bookmarks, s
         if (selectedBook is null) return;
         var key = $"{selectedBook.Id}:{chapterIndex}";
         if (!bookmarks.Add(key)) bookmarks.Remove(key);
+        await PersistState();
+    }
+    private async Task ToggleChapterRead() {
+        if (selectedBook is null) return;
+        var key = $"{selectedBook.Id}:{chapterIndex}";
+        if (!completedChapters.Add(key)) completedChapters.Remove(key);
         await PersistState();
     }
     private async Task ExportChapter(Book book, int index) {
